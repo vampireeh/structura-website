@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pagamento Confermato — Structura Pro</title>
+  <style>
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: #0b0d12; color: #f3f4f6;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 20px;
+    }
+    .card {
+      max-width: 520px; width: 100%; background: #131722;
+      border: 1px solid #262d3d; border-radius: 16px;
+      padding: 32px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    }
+    .badge {
+      display: inline-block; background: rgba(16,185,129,.15); color: #34d399;
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    }
+    h1 { font-size: 26px; margin: 16px 0 8px; }
+    p { color: #9ca3af; line-height: 1.6; font-size: 15px; }
+    .key-box {
+      background: #0b0d12; border: 1px dashed #4f46e5; border-radius: 10px;
+      padding: 14px; margin: 20px 0; font-family: monospace; font-size: 13px;
+      word-break: break-all; color: #a5b4fc;
+    }
+    button {
+      background: #5865F2; color: #fff; border: none; border-radius: 10px;
+      padding: 12px 22px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #4752c4; }
+    .steps {
+      text-align: left; background: #0f131c; border-radius: 10px;
+      padding: 16px 20px; margin-top: 24px; font-size: 14px; color: #d1d5db;
+    }
+    .steps li { margin-bottom: 8px; }
+    code { background: #1f2937; padding: 2px 6px; border-radius: 4px; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">✓ Pagamento Confermato</span>
+    <h1>Grazie per aver scelto Structura Pro!</h1>
+    <p>Ecco la tua chiave di licenza univoca. Salvala e usala sul server Discord che vuoi sbloccare:</p>
+
+    <div class="key-box" id="license-key">Caricamento chiave...</div>
+    <button onclick="copyKey()" id="copy-btn">📋 Copia Chiave Licenza</button>
+
+    <ol class="steps">
+      <li>Invita <strong>Structura</strong> nel tuo server Discord (se non lo hai già fatto).</li>
+      <li>In qualsiasi canale del server digita il comando:<br><code>/attiva codice:LA_TUA_CHIAVE</code></li>
+      <li>Il server passerà subito a <strong>Structura Pro a vita</strong>!</li>
+    </ol>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get("session_id");
+    const box = document.getElementById("license-key");
+    box.textContent = sessionId ? sessionId : "Chiave non trovata nell'URL. Contatta il supporto con la ricevuta email di Stripe.";
+
+    function copyKey() {
+      if (!sessionId) return;
+      navigator.clipboard.writeText(sessionId);
+      const btn = document.getElementById("copy-btn");
+      btn.textContent = "✓ Chiave Copiata!";
+      setTimeout(() => btn.textContent = "📋 Copia Chiave Licenza", 2500);
+    }
+  </script>
+</body>
+</html>
