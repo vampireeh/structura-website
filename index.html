@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Structura — AI Discord Server Architect &amp; Security Suite</title>
+  <meta name="description" content="Build complete Discord servers with roles, private permissions, clickable embeds, and run 1-click security audits in 15 seconds. No API key needed." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080a10;
+      --bg-card: #10141f;
+      --discord-bg: #313338;
+      --discord-sidebar: #2b2d31;
+      --discord-embed: #2b2d31;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f5f9;
+      --muted: #98a2b3;
+      --blurple: #5865F2;
+      --blurple-hover: #4752c4;
+      --green: #23a55a;
+      --gold: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% -10%, rgba(88, 101, 242, 0.22), transparent 50%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(8, 10, 16, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--blurple), #8b5cf6);
+      display: grid; place-items: center; font-size: 1rem;
+    }
+    .nav-links { display: flex; gap: 24px; color: var(--muted); font-size: 0.92rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .lang-btn {
+      background: rgba(255,255,255,0.06); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 0.94rem;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.18s ease;
+    }
+    .btn-primary { background: var(--blurple); color: #fff; box-shadow: 0 6px 20px rgba(88, 101, 242, 0.35); }
+    .btn-primary:hover { background: var(--blurple-hover); transform: translateY(-1px); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; font-weight: 700; }
+    .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-ghost { background: rgba(255,255,255,0.05); border-color: var(--border); color: var(--text); }
+    .btn-sm { padding: 8px 14px; font-size: 0.86rem; }
+
+    .hero { padding: 84px 0 64px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(88, 101, 242, 0.14); border: 1px solid rgba(88, 101, 242, 0.35);
+      color: #a5b4fc; font-size: 0.82rem; font-weight: 600; margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.7rem);
+      font-weight: 800; line-height: 1.1; letter-spacing: -0.03em;
+      max-width: 820px; margin: 0 auto 20px;
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, #818cf8, #c084fc, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { max-width: 650px; margin: 0 auto 32px; color: var(--muted); font-size: 1.08rem; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 36px; }
+    .trust-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; color: var(--muted); font-size: 0.86rem; }
+
+    section { padding: 72px 0; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 44px; }
+    .section-head h2 { font-size: clamp(1.7rem, 3.2vw, 2.35rem); font-weight: 800; margin-bottom: 12px; }
+    .section-head p { color: var(--muted); font-size: 1rem; }
+
+    .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 24px; }
+    .tab-btn {
+      padding: 10px 18px; border-radius: 10px; background: var(--bg-card);
+      border: 1px solid var(--border); color: var(--muted); font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(88, 101, 242, 0.2); border-color: var(--blurple); color: #fff; }
+    .showcase-panel { display: none; }
+    .showcase-panel.active { display: block; }
+
+    .prompt-bar {
+      background: #131826; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 18px; margin-bottom: 16px; font-family: monospace; font-size: 0.88rem; color: #c7d2fe;
+    }
+    .prompt-bar strong { color: #818cf8; }
+
+    .discord-window {
+      display: grid; grid-template-columns: 270px 1fr;
+      background: var(--discord-bg); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .d-sidebar { background: var(--discord-sidebar); padding: 16px; border-right: 1px solid rgba(255,255,255,0.06); font-size: 0.84rem; }
+    .d-server-name { font-weight: 700; font-size: 0.95rem; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; }
+    .d-cat { font-size: 0.72rem; font-weight: 700; color: #949ba4; margin: 12px 0 6px; display: flex; justify-content: space-between; }
+    .d-ch { padding: 4px 8px; border-radius: 6px; color: #b5bac1; display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+    .d-ch.active { background: rgba(255,255,255,0.08); color: #fff; }
+    .d-badge { font-size: 0.7rem; background: rgba(255,255,255,0.08); padding: 1px 6px; border-radius: 4px; color: #dbdee1; }
+    .d-lock { color: #f59e0b; font-size: 0.7rem; }
+
+    .d-main { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+    .d-msg-head { display: flex; align-items: center; gap: 10px; }
+    .d-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--blurple), #8b5cf6); display: grid; place-items: center; font-weight: 800; }
+    .d-app-tag { background: var(--blurple); color: #fff; font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 4px; }
+    .d-embed { background: var(--discord-embed); border-left: 4px solid var(--blurple); border-radius: 6px; padding: 16px; max-width: 620px; font-size: 0.9rem; }
+    .d-embed.green { border-left-color: var(--green); }
+    .d-embed.red { border-left-color: var(--red); }
+    .d-embed h4 { font-size: 0.98rem; margin-bottom: 8px; }
+    .d-mention { background: rgba(88, 101, 242, 0.25); color: #c9cdfb; padding: 1px 5px; border-radius: 4px; font-weight: 500; }
+    .d-roles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .d-role { font-size: 0.76rem; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .d-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .d-btn { padding: 8px 14px; border-radius: 6px; border: none; font-weight: 600; font-size: 0.85rem; cursor: pointer; color: #fff; background: var(--green); }
+    .d-btn.secondary { background: #4e5058; }
+
+    .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.94rem; }
+    th { background: rgba(255,255,255,0.03); font-weight: 700; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; }
+    .col-highlight { background: rgba(88, 101, 242, 0.08); font-weight: 600; color: #fff; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .card-icon { width: 42px; height: 42px; border-radius: 10px; background: rgba(35, 165, 90, 0.14); border: 1px solid rgba(35, 165, 90, 0.3); display: grid; place-items: center; font-size: 1.2rem; margin-bottom: 14px; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; max-width: 820px; margin: 0 auto; }
+    .price-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+    .price-card.featured { border-color: var(--gold); background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--bg-card) 45%); }
+    .badge-top { position: absolute; top: -12px; right: 20px; background: var(--gold); color: #111; font-size: 0.74rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+    .price { font-size: 2.5rem; font-weight: 800; margin: 12px 0 4px; }
+    .price small { font-size: 0.92rem; font-weight: 500; color: var(--muted); }
+    .feat-list { list-style: none; margin: 22px 0 28px; display: flex; flex-direction: column; gap: 10px; font-size: 0.93rem; }
+
+    .steps-bar { max-width: 820px; margin: 32px auto 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; font-size: 0.88rem; color: var(--muted); }
+    .steps-bar strong { color: var(--text); display: block; margin-bottom: 4px; }
+
+    footer { border-top: 1px solid var(--border); padding: 36px 0; color: var(--muted); font-size: 0.88rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .footer-links { display: flex; gap: 20px; }
+
+    @media (max-width: 780px) {
+      .nav-links { display: none; }
+      .discord-window { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="#" class="brand"><div class="brand-icon">📐</div><span>Structura</span></a>
+      <div class="nav-links">
+        <a href="#examples" data-i18n="nav_examples">Live Examples</a>
+        <a href="#compare" data-i18n="nav_compare">Why Structura</a>
+        <a href="#security" data-i18n="nav_security">Security</a>
+        <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+      </div>
+      <div class="nav-actions">
+        <button class="lang-btn" id="langToggle" onclick="toggleLang()">🇮🇹 IT</button>
+        <a href="#" class="btn btn-primary btn-sm js-invite" target="_blank" rel="noopener" data-i18n="nav_add">Add to Discord</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="pill" data-i18n="hero_pill">⚡ AI Server Architect + 1-Click Security Audit</div>
+      <h1>
+        <span data-i18n="hero_h1_1">Build &amp; Secure Your Discord Server</span>
+        <span class="gradient-text" data-i18n="hero_h1_2">in 15 Seconds.</span>
+      </h1>
+      <p data-i18n="hero_sub">
+        Describe your community in one prompt. Structura creates role hierarchies, private faction &amp; VIP permissions, clickable embeds, voice limits, and fixes security holes automatically.
+      </p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-primary js-invite" target="_blank" rel="noopener" data-i18n="cta_free">🚀 Add to Discord — Free</a>
+        <a href="#pricing" class="btn btn-gold" data-i18n="cta_pro">⭐ Unlock Pro — €3.99 One-Time</a>
+      </div>
+      <div class="trust-strip">
+        <span data-i18n="t1">✅ No API Key Required</span>
+        <span data-i18n="t2">✅ Preview Before Any Change</span>
+        <span data-i18n="t3">✅ Zero Message Logging</span>
+        <span data-i18n="t4">✅ One-Time Payment (No Monthly Fee)</span>
+      </div>
+    </div>
+  </header>
+
+  <section id="examples">
+    <div class="container">
+      <div class="section-head">
+        <h2 data-i18n="ex_title">See Structura in Action</h2>
+        <p data-i18n="ex_sub">Real examples of structures, clickable embeds, and live security audits generated inside Discord.</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('rp', this)" data-i18n="tab_rp">🏰 Roleplay &amp; Private Factions</button>
+        <button class="tab-btn" onclick="openTab('gaming', this)" data-i18n="tab_gaming">🎮 Esports &amp; Gaming Clan</button>
+        <button class="tab-btn" onclick="openTab('audit', this)" data-i18n="tab_audit">🛡️ Live Security Audit Demo</button>
+      </div>
+
+      <div id="tab-rp" class="showcase-panel active">
+        <div class="prompt-bar">
+          <strong>/create</strong> description: "Medieval Fantasy Roleplay server with King/Admin, Vizier/Mod, Royal Guard, VIP Nobles, Blacksmith &amp; Healer private district, VIP lounge, voice limits (2 &amp; 3), and hidden Staff Council." style: <em>Aesthetic</em>
+        </div>
+        <div class="discord-window">
+          <div class="d-sidebar">
+            <div class="d-server-name"><span>Eldoria Roleplay</span><span>▾</span></div>
+            <div class="d-cat"><span>📌・INFORMATION</span><span class="d-lock">📖 Read-Only</span></div>
+            <div class="d-ch active"><span># 🌸・welcome</span></div>
+            <div class="d-ch"><span># 📜・kingdom-rules</span></div>
+            <div class="d-ch"><span># 📣・announcements</span></div>
+            <div class="d-cat"><span>⚒️・ARTISANS DISTRICT</span><span class="d-lock">🔑 Blacksmith</span></div>
+            <div class="d-ch"><span># 🔨・forge-orders</span></div>
+            <div class="d-cat"><span>👑・ROYAL VIP LOUNGE</span><span class="d-lock">🔑 VIP Only</span></div>
+            <div class="d-ch"><span># 🥂・noble-chat</span></div>
+            <div class="d-ch"><span>🔊・Royal Table</span><span class="d-badge">4 max</span></div>
+            <div class="d-cat"><span>🔒・STAFF COUNCIL</span><span class="d-lock">🔒 Staff</span></div>
+            <div class="d-ch"><span># 🛡️・staff-chat</span></div>
+            <div class="d-ch"><span># 🔒・security-logs</span></div>
+          </div>
+          <div class="d-main">
+            <div class="d-msg-head">
+              <div class="d-avatar">S</div>
+              <div><strong>Structura</strong> <span class="d-app-tag">APP</span></div>
+            </div>
+            <div class="d-embed green">
+              <h4>👋 Welcome to Eldoria Roleplay!</h4>
+              <p style="color:#dbdee1; margin-bottom:10px;">
+                Greetings, traveler! Before beginning your adventure, please read the laws in
+                <span class="d-mention">#📜・kingdom-rules</span> and introduce yourself in
+                <span class="d-mention">#💬・general-chat</span>.
+              </p>
+              <div style="font-size:0.78rem; color:#949ba4;">Powered by Structura AI • Real clickable channel links</div>
+            </div>
+            <div class="d-embed">
+              <h4 data-i18n="roles_demo_title">Granular Roles Auto-Configured</h4>
+              <div class="d-roles">
+                <span class="d-role"><span class="dot" style="background:#f59e0b;"></span>👑 King (admin)</span>
+                <span class="d-role"><span class="dot" style="background:#ef4444;"></span>🛡️ Grand Vizier (moderator)</span>
+                <span class="d-role"><span class="dot" style="background:#3b82f6;"></span>🔰 Royal Guard (helper)</span>
+                <span class="d-role"><span class="dot" style="background:#a855f7;"></span>⭐ Noble VIP (vip)</span>
+                <span class="d-role"><span class="dot" style="background:#10b981;"></span>⚒️ Blacksmith (faction)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-gaming" class="showcase-panel">
+        <div class="prompt-bar">
+          <strong>/create</strong> description: "Competitive Esports clan for Minecraft, Brawl Stars &amp; FPS. Founder, Team Captain, Mod, Pro Player, Member. Tournament calendar, Duo/Trio/Squad voice rooms with exact user limits, private Staff room." style: <em>Gaming / Neon</em>
+        </div>
+        <div class="discord-window">
+          <div class="d-sidebar">
+            <div class="d-server-name"><span>Nexus Esports</span><span>▾</span></div>
+            <div class="d-cat"><span>📌・INFORMATION</span><span class="d-lock">📖 Read-Only</span></div>
+            <div class="d-ch"><span># 👋・welcome</span></div>
+            <div class="d-ch"><span># 📜・rules</span></div>
+            <div class="d-cat"><span>🔊・COMPETITIVE VOICE</span></div>
+            <div class="d-ch active"><span>🔊・Duo Team</span><span class="d-badge">2 max</span></div>
+            <div class="d-ch"><span>🔊・Trio Team</span><span class="d-badge">3 max</span></div>
+            <div class="d-ch"><span>🔊・Full Squad</span><span class="d-badge">5 max</span></div>
+            <div class="d-cat"><span>🔒・STAFF HQ</span><span class="d-lock">🔒 Staff</span></div>
+            <div class="d-ch"><span># 🛡️・staff-chat</span></div>
+          </div>
+          <div class="d-main">
+            <div class="d-msg-head">
+              <div class="d-avatar">S</div>
+              <div><strong>Structura</strong> <span class="d-app-tag">APP</span></div>
+            </div>
+            <div class="d-embed green">
+              <h4>✅ Server built successfully!</h4>
+              <p style="color:#dbdee1;">
+                • <strong>Roles created:</strong> 6 (hierarchical permissions)<br/>
+                • <strong>Channels created:</strong> 16 (including capped Duo/Trio/Squad voice rooms)<br/>
+                • <strong>Time taken:</strong> 14 seconds
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-audit" class="showcase-panel">
+        <div class="prompt-bar">
+          <strong>/audit</strong> — <span data-i18n="audit_prompt_desc">Scans @everyone permissions, anti-raid settings, exposed staff channels, unlocked info channels, and risky roles. Try clicking the button below!</span>
+        </div>
+        <div class="discord-window">
+          <div class="d-sidebar">
+            <div class="d-server-name"><span>My Community Server</span><span>▾</span></div>
+            <div class="d-cat"><span>AUDIT CHECKLIST</span></div>
+            <div class="d-ch"><span>@everyone Permissions</span><span id="chk1">🔴</span></div>
+            <div class="d-ch"><span>Anti-Raid Verification</span><span id="chk2">🟡</span></div>
+            <div class="d-ch"><span>Rules / Info Locked</span><span id="chk3">🟠</span></div>
+            <div class="d-ch"><span>Staff Channels Hidden</span><span id="chk4">🔴</span></div>
+            <div class="d-ch"><span>Security Log Channel</span><span id="chk5">🟡</span></div>
+          </div>
+          <div class="d-main">
+            <div class="d-msg-head">
+              <div class="d-avatar">S</div>
+              <div><strong>Structura</strong> <span class="d-app-tag">APP</span></div>
+            </div>
+            <div class="d-embed red" id="auditEmbed">
+              <h4 id="auditTitle">🛡️ Security Audit — My Community Server</h4>
+              <p id="auditScore" style="margin-bottom:10px;">
+                <strong>Status:</strong> 🔴 AT RISK — <strong>Score: <code>42/100</code></strong><br/>
+                🟩🟩🟩🟩⬛⬛⬛⬛⬛⬛
+              </p>
+              <div id="auditDetails" style="color:#dbdee1; font-size:0.86rem; line-height:1.7;">
+                🔴 <strong>Dangerous permissions on @everyone</strong><br/>
+                ↳ All members have: Manage Webhooks, Mention @everyone.<br/>
+                🔴 <strong>2 Staff/Log channels exposed publicly</strong><br/>
+                ↳ @everyone can view: <code>#staff-chat</code>, <code>#mod-logs</code>.<br/>
+                🟠 <strong>2 unlocked info/rules channels</strong><br/>
+                ↳ @everyone can send messages in: <code>#rules</code>, <code>#announcements</code>.<br/>
+                🟡 <strong>Anti-raid verification level too low</strong> (<code>none</code>)
+              </div>
+              <div class="d-btn-row">
+                <button class="d-btn" id="simFixBtn" onclick="simulateAutoFix()">🛠️ Simulate 1-Click Auto-Fix</button>
+                <button class="d-btn secondary" id="simResetBtn" onclick="resetAuditDemo()" style="display:none;">🔄 Reset Demo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="container">
+      <div class="section-head">
+        <h2 data-i18n="cmp_title">Why Server Owners Switch to Structura</h2>
+        <p data-i18n="cmp_sub">Other AI bots charge monthly subscriptions and still force you to bring your own paid OpenAI/Anthropic API key.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_feat">Feature</th>
+              <th class="col-highlight">⚡ Structura</th>
+              <th data-i18n="th_other">Other AI Discord Bots</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="c1_f">AI API Key Setup</td>
+              <td class="col-highlight" data-i18n="c1_s">✅ Included — Ready in 1 click</td>
+              <td data-i18n="c1_o">❌ Bring Your Own Key (BYOK) + extra bills</td>
+            </tr>
+            <tr>
+              <td data-i18n="c2_f">Pricing Model</td>
+              <td class="col-highlight" data-i18n="c2_s">✅ €3.99 One-Time (Lifetime per server)</td>
+              <td data-i18n="c2_o">❌ $5 – $10 / month subscription</td>
+            </tr>
+            <tr>
+              <td data-i18n="c3_f">Permissions &amp; Private Factions</td>
+              <td class="col-highlight" data-i18n="c3_s">✅ 5 Role Tiers + Private VIP/Faction Categories</td>
+              <td data-i18n="c3_o">⚠️ Empty channels with generic permissions</td>
+            </tr>
+            <tr>
+              <td data-i18n="c4_f">Security Audit &amp; Auto-Fix</td>
+              <td class="col-highlight" data-i18n="c4_s">✅ Full Score (0–100) + 1-Click Auto-Fix</td>
+              <td data-i18n="c4_o">❌ Not included</td>
+            </tr>
+            <tr>
+              <td data-i18n="c5_f">Safety Confirmation</td>
+              <td class="col-highlight" data-i18n="c5_s">✅ Interactive Preview + Confirm / Regenerate</td>
+              <td data-i18n="c5_o">⚠️ Often modifies server blindly</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="security">
+    <div class="container">
+      <div class="section-head">
+        <h2 data-i18n="sec_title">Security &amp; Privacy First Architecture</h2>
+        <p data-i18n="sec_sub">We know granting Administrator permissions to a bot requires trust. Here is exactly how Structura protects your community.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-icon">🔒</div>
+          <h3 data-i18n="s1_t">Zero Message Storage</h3>
+          <p data-i18n="s1_p">Structura never reads, logs, or saves your members' chat messages. Only the slash command prompt you explicitly submit is processed.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">👀</div>
+          <h3 data-i18n="s2_t">Preview Before Action</h3>
+          <p data-i18n="s2_p">No channel, role, or permission is ever created or modified without showing a clear preview and waiting for the Server Admin to click Confirm.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💳</div>
+          <h3 data-i18n="s3_t">Encrypted Checkout</h3>
+          <p data-i18n="s3_p">Payments are handled strictly over HTTPS by trusted checkout processors (Gumroad / Stripe / Discord). We never see or store card data.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🚪</div>
+          <h3 data-i18n="s4_t">Remove Anytime</h3>
+          <p data-i18n="s4_p">Once your server is built and hardened, you can kick Structura or revoke its permissions anytime — all channels, roles, and embeds stay forever.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <h2 data-i18n="pr_title">Simple Pricing. No Subscriptions.</h2>
+        <p data-i18n="pr_sub">Try Structura for free on your server. Unlock lifetime Pro features with a single payment smaller than a coffee.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div>
+            <h3>Free Starter</h3>
+            <div class="price">€0 <small data-i18n="pr_forever">/ forever</small></div>
+            <ul class="feat-list">
+              <li data-i18n="f1">✅ 1 starter server build (up to 12 channels)</li>
+              <li data-i18n="f2">✅ 2 AI <code>/edit</code> requests</li>
+              <li data-i18n="f3">✅ Unlimited <code>/audit</code> security scans &amp; score</li>
+              <li data-i18n="f4">✅ Interactive preview before applying</li>
+              <li data-i18n="f5">✅ Zero API key required</li>
+            </ul>
+          </div>
+          <a href="#" class="btn btn-ghost js-invite" target="_blank" rel="noopener" data-i18n="cta_free_card">Add Free to Discord</a>
+        </div>
+
+        <div class="price-card featured">
+          <span class="badge-top" data-i18n="pr_badge">LIFETIME UNLOCK</span>
+          <div>
+            <h3>⭐ Structura Pro</h3>
+            <div class="price">€3.99 <small data-i18n="pr_onetime">/ one-time per server</small></div>
+            <ul class="feat-list">
+              <li data-i18n="p1">✅ <strong>Unlimited</strong> <code>/create</code> builds (up to 45+ channels)</li>
+              <li data-i18n="p2">✅ <strong>Private Faction &amp; VIP Categories</strong> (<code>allowed_roles</code>)</li>
+              <li data-i18n="p3">✅ <strong>1-Click Security Auto-Fix</strong> in <code>/audit</code></li>
+              <li data-i18n="p4">✅ <strong>Unlimited</strong> AI <code>/edit</code> tweaks</li>
+              <li data-i18n="p5">✅ Clickable Welcome &amp; Rules embeds + Voice limits</li>
+              <li data-i18n="p6">✅ Priority speed &amp; zero monthly fees ever</li>
+            </ul>
+          </div>
+          <a href="#" class="btn btn-gold js-buy" target="_blank" rel="noopener" data-i18n="cta_buy">⚡ Buy Pro Key — €3.99</a>
+        </div>
+      </div>
+
+      <div class="steps-bar">
+        <div>
+          <strong data-i18n="st1_t">1. Instant Checkout</strong>
+          <span data-i18n="st1_p">Click "Buy Pro Key" and complete secure payment in seconds (Card, Apple Pay, PayPal).</span>
+        </div>
+        <div>
+          <strong data-i18n="st2_t">2. Get Your License Key</strong>
+          <span data-i18n="st2_p">Receive your unique license key immediately on screen and via email.</span>
+        </div>
+        <div>
+          <strong data-i18n="st3_t">3. Activate in Discord</strong>
+          <span data-i18n="st3_p">Type <code>/activate YOUR-KEY</code> in your server to unlock Lifetime Pro instantly.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 Structura AI — Independent Discord Application. Not affiliated with Discord Inc.</div>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="#" class="js-support" target="_blank" rel="noopener">Support Server</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const CONFIG = {
+      INVITE_URL: "https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=8&scope=bot%20applications.commands",
+      BUY_URL: "https://zuzuvibes.gumroad.com/l/structura-pro", // <-- INCOLLA QUI IL TUO LINK GUMROAD
+      SUPPORT_URL: "https://discord.gg/qsHfrWUEn9" // <-- INCOLLA QUI IL LINK DEL TUO SERVER DI SUPPORTO
+    };
+
+    document.querySelectorAll('.js-invite').forEach(el => el.href = CONFIG.INVITE_URL);
+    document.querySelectorAll('.js-buy').forEach(el => el.href = CONFIG.BUY_URL);
+    document.querySelectorAll('.js-support').forEach(el => el.href = CONFIG.SUPPORT_URL);
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.showcase-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function simulateAutoFix() {
+      const embed = document.getElementById('auditEmbed');
+      embed.classList.remove('red');
+      embed.classList.add('green');
+      document.getElementById('auditTitle').textContent = currentLang === 'it'
+        ? '✅ Auto-Fix Sicurezza Completato!'
+        : '✅ Security Auto-Fix Completed!';
+      document.getElementById('auditScore').innerHTML = currentLang === 'it'
+        ? '<strong>Punteggio sicurezza:</strong> <code>42/100</code> → <strong><code>100/100</code> 🟢 SICURO</strong><br/>🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩'
+        : '<strong>Security Score:</strong> <code>42/100</code> → <strong><code>100/100</code> 🟢 SECURED</strong><br/>🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩';
+      document.getElementById('auditDetails').innerHTML = currentLang === 'it'
+        ? '✅ Rimossi 2 permessi pericolosi da <code>@everyone</code>.<br/>✅ Nascosti 2 canali Staff/Log esposti al pubblico.<br/>✅ Bloccata la scrittura in <code>#rules</code> e <code>#announcements</code>.<br/>✅ Verifica anti-raid impostata su <code>Medium</code>.<br/>✅ Creato canale privato <code>🔒・log-sicurezza</code>.'
+        : '✅ Stripped 2 dangerous permissions from <code>@everyone</code>.<br/>✅ Hidden 2 exposed Staff/Log channels from public view.<br/>✅ Locked messaging in <code>#rules</code> &amp; <code>#announcements</code>.<br/>✅ Set anti-raid verification level to <code>Medium</code>.<br/>✅ Created private staff-only <code>🔒・security-logs</code> channel.';
+      ['chk1','chk2','chk3','chk4','chk5'].forEach(id => document.getElementById(id).textContent = '🟢');
+      document.getElementById('simFixBtn').style.display = 'none';
+      document.getElementById('simResetBtn').style.display = 'inline-block';
+    }
+
+    function resetAuditDemo() {
+      const embed = document.getElementById('auditEmbed');
+      embed.classList.remove('green');
+      embed.classList.add('red');
+      document.getElementById('auditTitle').textContent = '🛡️ Security Audit — My Community Server';
+      document.getElementById('auditScore').innerHTML = '<strong>Status:</strong> 🔴 AT RISK — <strong>Score: <code>42/100</code></strong><br/>🟩🟩🟩🟩⬛⬛⬛⬛⬛⬛';
+      document.getElementById('auditDetails').innerHTML =
+        '🔴 <strong>Dangerous permissions on @everyone</strong><br/>↳ All members have: Manage Webhooks, Mention @everyone.<br/>🔴 <strong>2 Staff/Log channels exposed publicly</strong><br/>↳ @everyone can view: <code>#staff-chat</code>, <code>#mod-logs</code>.<br/>🟠 <strong>2 unlocked info/rules channels</strong><br/>↳ @everyone can send messages in: <code>#rules</code>, <code>#announcements</code>.<br/>🟡 <strong>Anti-raid verification level too low</strong> (<code>none</code>)';
+      document.getElementById('chk1').textContent = '🔴';
+      document.getElementById('chk2').textContent = '🟡';
+      document.getElementById('chk3').textContent = '🟠';
+      document.getElementById('chk4').textContent = '🔴';
+      document.getElementById('chk5').textContent = '🟡';
+      document.getElementById('simFixBtn').style.display = 'inline-block';
+      document.getElementById('simResetBtn').style.display = 'none';
+    }
+
+    let currentLang = 'en';
+    const I18N = {
+      it: {
+        nav_examples: "Esempi Live",
+        nav_compare: "Vantaggi",
+        nav_security: "Sicurezza",
+        nav_pricing: "Prezzi",
+        nav_add: "Aggiungi a Discord",
+        hero_pill: "⚡ Architetto Server AI + Audit Sicurezza 1-Clic",
+        hero_h1_1: "Crea e Proteggi il tuo Server Discord",
+        hero_h1_2: "in 15 Secondi.",
+        hero_sub: "Descrivi la tua community in un solo prompt. Structura crea gerarchie ruoli, permessi privati per fazioni e VIP, embed cliccabili, limiti vocali e risolve falle di sicurezza in automatico.",
+        cta_free: "🚀 Aggiungi a Discord — Gratis",
+        cta_pro: "⭐ Sblocca Pro — €3,99 Una Tantum",
+        t1: "✅ Nessuna API Key Richiesta",
+        t2: "✅ Anteprima Prima di Ogni Modifica",
+        t3: "✅ Zero Salvataggio Messaggi",
+        t4: "✅ Pagamento Unico (Zero Abbonamenti)",
+        ex_title: "Guarda Structura in Azione",
+        ex_sub: "Esempi reali di strutture, embed con canali cliccabili e scansioni di sicurezza eseguiti su Discord.",
+        tab_rp: "🏰 Roleplay & Fazioni Private",
+        tab_gaming: "🎮 Clan Gaming & Esports",
+        tab_audit: "🛡️ Demo Audit Sicurezza Live",
+        roles_demo_title: "Ruoli Granulari Configurati Automaticamente",
+        audit_prompt_desc: "Scansiona permessi @everyone, anti-raid, canali staff esposti, canali info sbloccati e ruoli rischiosi. Prova a cliccare il pulsante qui sotto!",
+        cmp_title: "Perché i Founder Scelgono Structura",
+        cmp_sub: "Gli altri bot AI chiedono abbonamenti mensili costosi e ti obbligano comunque a collegare una tua API key a pagamento.",
+        th_feat: "Funzione",
+        th_other: "Altri Bot AI su Discord",
+        c1_f: "Configurazione API Key AI",
+        c1_s: "✅ Inclusa — Pronto in 1 clic",
+        c1_o: "❌ Devi portare la tua chiave (BYOK) + costi extra",
+        c2_f: "Prezzo",
+        c2_s: "✅ €3,99 Una Tantum (Per sempre sul server)",
+        c2_o: "❌ Abbonamento da $5 – $10 al mese",
+        c3_f: "Permessi & Aree Private",
+        c3_s: "✅ 5 Livelli Ruolo + Categorie Private VIP/Fazioni",
+        c3_o: "⚠️ Canali vuoti con permessi generici",
+        c4_f: "Audit Sicurezza & Auto-Fix",
+        c4_s: "✅ Punteggio (0–100) + Fix Automatico 1-Clic",
+        c4_o: "❌ Non incluso",
+        c5_f: "Controllo & Sicurezza",
+        c5_s: "✅ Anteprima Interattiva + Conferma / Rigenera",
+        c5_o: "⚠️ Spesso modifica il server alla cieca",
+        sec_title: "Architettura Progettata per Sicurezza e Trasparenza",
+        sec_sub: "Dare i permessi di gestione a un bot richiede fiducia. Ecco esattamente come Structura protegge il tuo server.",
+        s1_t: "Zero Salvataggio Chat",
+        s1_p: "Structura non legge, non salva e non addestra mai nulla sui messaggi dei tuoi membri. Elabora solo il comando slash che invii tu.",
+        s2_t: "Anteprima Obbligatoria",
+        s2_p: "Nessun canale o ruolo viene creato o modificato senza prima mostrarti il progetto completo e attendere il clic dell'Admin.",
+        s3_t: "Pagamenti Cifrati HTTPS",
+        s3_p: "I pagamenti passano solo su gateway sicuri (Gumroad / Stripe / Discord). Structura non vede né conserva mai dati di pagamento.",
+        s4_t: "Revoca Istantanea",
+        s4_p: "Finita la configurazione puoi espellere il bot o togliergli i permessi quando vuoi: canali, ruoli ed embed restano tuoi per sempre.",
+        pr_title: "Prezzi Chiari. Zero Abbonamenti.",
+        pr_sub: "Prova Structura gratis sul tuo server. Sblocca tutte le funzioni Pro a vita con un solo pagamento.",
+        pr_forever: "/ per sempre",
+        pr_badge: "SBLOCCO A VITA",
+        pr_onetime: "/ una tantum per server",
+        f1: "✅ 1 creazione server base (fino a 12 canali)",
+        f2: "✅ 2 modifiche AI con /modifica",
+        f3: "✅ Scansioni sicurezza /analizza illimitate",
+        f4: "✅ Anteprima interattiva prima di applicare",
+        f5: "✅ Nessuna API Key richiesta",
+        cta_free_card: "Aggiungi Gratis a Discord",
+        p1: "✅ Creazioni /crea illimitate (fino a 45+ canali)",
+        p2: "✅ Categorie Private Fazioni & VIP (allowed_roles)",
+        p3: "✅ Auto-Fix Sicurezza 1-Clic in /analizza",
+        p4: "✅ Modifiche AI /modifica illimitate",
+        p5: "✅ Embed cliccabili + limiti stanze vocali",
+        p6: "✅ Priorità e zero costi mensili per sempre",
+        cta_buy: "⚡ Acquista Chiave Pro — €3,99",
+        st1_t: "1. Pagamento Istantaneo",
+        st1_p: "Clicca 'Acquista Chiave Pro' e paga in sicurezza in pochi secondi (Carta, Apple Pay, PayPal).",
+        st2_t: "2. Ricevi la Chiave Licenza",
+        st2_p: "Ottieni subito il tuo codice univoco sullo schermo e via email.",
+        st3_t: "3. Attiva su Discord",
+        st3_p: "Scrivi /attiva TUA-CHIAVE nel tuo server per sbloccare Structura Pro a vita."
+      }
+    };
+
+    const EN_DEFAULTS = {};
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      EN_DEFAULTS[el.getAttribute('data-i18n')] = el.textContent;
+    });
+
+    function toggleLang() {
+      currentLang = currentLang === 'en' ? 'it' : 'en';
+      document.getElementById('langToggle').textContent = currentLang === 'en' ? '🇮🇹 IT' : '🇬🇧 EN';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = currentLang === 'it' ? (I18N.it[key] || EN_DEFAULTS[key]) : EN_DEFAULTS[key];
+      });
+    }
+  </script>
+</body>
+</html>
