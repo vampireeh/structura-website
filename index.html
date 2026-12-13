@@ -35,30 +35,28 @@
 
   <style>
     :root {
+      color-scheme: dark;
       --accent: #8b5cf6;
       --accent-bright: #a855f7;
       --accent-glow: rgba(139, 92, 246, 0.45);
     }
 
-    body {
-      background-color: #06040d;
+    html, body {
+      background-color: #06040d !important;
       color: #f3f0ff;
       overflow-x: hidden;
     }
 
-    /* Sfondo griglia cyber + nebulosa viola */
-    .cyber-grid {
-      background-size: 46px 46px;
+    /* Sfondo nero siderale + nebulosa viola + griglia cyber combinati */
+    .nebula-bg {
+      background-color: #06040d !important;
       background-image:
+        radial-gradient(circle at 50% 12%, rgba(139, 92, 246, 0.25) 0%, rgba(88, 28, 135, 0.08) 38%, transparent 70%),
+        radial-gradient(circle at 85% 65%, rgba(168, 85, 247, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 15% 80%, rgba(99, 102, 241, 0.12) 0%, transparent 50%),
         linear-gradient(to right, rgba(139, 92, 246, 0.06) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
-    }
-
-    .nebula-bg {
-      background:
-        radial-gradient(circle at 50% 12%, rgba(139, 92, 246, 0.24) 0%, rgba(88, 28, 135, 0.08) 38%, transparent 70%),
-        radial-gradient(circle at 85% 65%, rgba(168, 85, 247, 0.12) 0%, transparent 50%),
-        radial-gradient(circle at 15% 80%, rgba(99, 102, 241, 0.12) 0%, transparent 50%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 46px 46px, 46px 46px;
     }
 
     /* Animazioni Logo & Orbite */
@@ -79,7 +77,7 @@
 
     @keyframes pulseGlow {
       0%, 100% { box-shadow: 0 0 28px rgba(139, 92, 246, 0.35), 0 0 60px rgba(168, 85, 247, 0.18); }
-      50% { box-shadow: 0 0 42px rgba(168, 85, 247, 0.6), 0 0 90px rgba(139, 92, 246, 0.3); }
+      50% { box-shadow: 0 0 42px rgba(168, 85, 247, 0.65), 0 0 90px rgba(139, 92, 246, 0.32); }
     }
 
     @keyframes shimmer {
@@ -112,7 +110,7 @@
     }
 
     .glass-card {
-      background: linear-gradient(160deg, rgba(21, 15, 43, 0.82) 0%, rgba(11, 8, 24, 0.92) 100%);
+      background: linear-gradient(160deg, rgba(21, 15, 43, 0.85) 0%, rgba(11, 8, 24, 0.94) 100%);
       border: 1px solid rgba(139, 92, 246, 0.22);
       backdrop-filter: blur(14px);
       transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
@@ -159,16 +157,16 @@
     }
   </style>
 </head>
-<body class="cyber-grid nebula-bg min-h-screen selection:bg-purple-600 selection:text-white">
+<body class="nebula-bg min-h-screen bg-[#06040D] text-[#F3F0FF] selection:bg-purple-600 selection:text-white">
 
   <!-- Particelle fluttuanti decorative -->
   <div id="particles" class="pointer-events-none fixed inset-0 z-0 overflow-hidden"></div>
 
   <!-- NAVBAR -->
-  <header class="sticky top-0 z-40 border-b border-purple-500/15 bg-[#06040D]/80 backdrop-blur-xl">
+  <header class="sticky top-0 z-40 border-b border-purple-500/15 bg-[#06040D]/85 backdrop-blur-xl">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
       <a href="#" class="flex items-center gap-3 group">
-        <div class="relative h-10 w-10 overflow-hidden rounded-xl border border-purple-400/40 shadow-lg shadow-purple-600/30 transition-transform group-hover:scale-105">
+        <div class="relative h-10 w-10 overflow-hidden rounded-xl border border-purple-400/40 shadow-lg shadow-purple-600/30 transition-transform group-hover:scale-105 bg-[#06040D]">
           <img id="nav-logo" src="./logo.png" alt="Structura Logo" class="h-full w-full object-cover" />
         </div>
         <span class="text-xl font-extrabold tracking-tight text-white">
@@ -203,7 +201,7 @@
       <div class="grid items-center gap-12 lg:grid-cols-12">
         <!-- Colonna Testo -->
         <div class="lg:col-span-7 text-center lg:text-left">
-          <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-purple-400/30 bg-purple-950/50 px-3.5 py-1.5 text-xs font-semibold text-purple-200 shadow-inner">
+          <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-purple-400/30 bg-purple-950/60 px-3.5 py-1.5 text-xs font-semibold text-purple-200 shadow-inner">
             <span class="h-2 w-2 rounded-full bg-purple-400 animate-ping"></span>
             <span data-editable="hero_badge">NUOVO • Verifica Captcha, Ticket Nativi & Font Custom</span>
           </div>
@@ -220,12 +218,12 @@
             <a id="hero-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1482041984396791940&permissions=8&integration_type=0&scope=bot+applications.commands" target="_blank" rel="noopener" class="btn-neon w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm sm:text-base font-extrabold text-white" data-editable="hero_cta_primary">
               ⚡ Aggiungi a Discord Gratis
             </a>
-            <a href="#pricing" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-purple-400/35 bg-purple-950/40 px-6 py-3.5 text-sm sm:text-base font-bold text-purple-100 hover:border-purple-300 hover:bg-purple-900/40 transition" data-editable="hero_cta_secondary">
+            <a href="#pricing" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-purple-400/35 bg-purple-950/50 px-6 py-3.5 text-sm sm:text-base font-bold text-purple-100 hover:border-purple-300 hover:bg-purple-900/50 transition" data-editable="hero_cta_secondary">
               ⭐ Structura Pro (€3,99)
             </a>
           </div>
 
-          <div class="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs text-purple-300/75">
+          <div class="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs text-purple-300/80">
             <span>✓ Nessuna API Key richiesta</span>
             <span>✓ Italiano & Inglese automatici</span>
             <span>✓ Zero abbonamenti mensili</span>
@@ -236,18 +234,18 @@
         <div class="lg:col-span-5 flex justify-center">
           <div class="relative flex items-center justify-center w-72 h-72 sm:w-80 sm:h-80">
             <!-- Anello orbitale esterno -->
-            <div class="absolute inset-0 rounded-full border border-purple-500/25 animate-orbit">
+            <div class="absolute inset-0 rounded-full border border-purple-500/30 animate-orbit">
               <span class="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-purple-400 shadow-[0_0_15px_#c084fc]"></span>
             </div>
             <!-- Anello orbitale interno -->
-            <div class="absolute inset-4 rounded-full border border-dashed border-fuchsia-400/25 animate-orbit-reverse">
+            <div class="absolute inset-4 rounded-full border border-dashed border-fuchsia-400/30 animate-orbit-reverse">
               <span class="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-fuchsia-400 shadow-[0_0_12px_#e879f9]"></span>
             </div>
             <!-- Bagliore centrale -->
-            <div class="absolute inset-8 rounded-full bg-purple-600/25 blur-2xl"></div>
+            <div class="absolute inset-8 rounded-full bg-purple-600/30 blur-2xl"></div>
 
             <!-- Immagine Logo -->
-            <div class="relative z-10 w-60 h-60 sm:w-64 sm:h-64 rounded-full overflow-hidden border-2 border-purple-400/50 logo-glow animate-float bg-[#06040D]">
+            <div class="relative z-10 w-60 h-60 sm:w-64 sm:h-64 rounded-full overflow-hidden border-2 border-purple-400/55 logo-glow animate-float bg-[#06040D]">
               <img id="hero-logo" src="./logo.png" alt="Structura AI Discord Bot" class="w-full h-full object-cover" />
             </div>
           </div>
@@ -397,7 +395,7 @@
               <li class="text-purple-300/45">✕ Auto-Fix sicurezza con 1 clic</li>
             </ul>
           </div>
-          <a id="free-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1482041984396791940&permissions=8&integration_type=0&scope=bot+applications.commands" target="_blank" rel="noopener" class="mt-8 block w-full rounded-xl border border-purple-400/40 bg-purple-950/40 py-3 text-center text-sm font-bold text-white hover:bg-purple-900/50 transition">
+          <a id="free-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1482041984396791940&permissions=8&integration_type=0&scope=bot+applications.commands" target="_blank" rel="noopener" class="mt-8 block w-full rounded-xl border border-purple-400/40 bg-purple-950/50 py-3 text-center text-sm font-bold text-white hover:bg-purple-900/60 transition">
             Invita Structura Gratis
           </a>
         </div>
@@ -478,14 +476,14 @@
   <footer class="relative z-10 border-t border-purple-500/15 bg-[#05030B] py-10 text-xs text-purple-300/70">
     <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 px-5">
       <div class="flex items-center gap-2.5">
-        <img src="./logo.png" alt="Structura" class="h-6 w-6 rounded-md" />
+        <img src="./logo.png" alt="Structura" class="h-6 w-6 rounded-md bg-[#06040D]" />
         <span class="font-bold text-white">Structura AI</span>
         <span>• © 2026 Tutti i diritti riservati</span>
       </div>
       <div class="flex items-center gap-5">
         <a id="footer-support" href="https://discord.gg/qsHfrWUEn9" target="_blank" rel="noopener" class="hover:text-white transition">Discord Supporto</a>
         <a href="#pricing" class="hover:text-white transition">Structura Pro</a>
-        <button onclick="openAdminModal()" title="Accesso Riservato Admin" class="opacity-40 hover:opacity-100 text-purple-300 transition">
+        <button onclick="openAdminModal()" title="Accesso Riservato Admin" class="opacity-45 hover:opacity-100 text-purple-300 transition">
           🔒 Admin
         </button>
       </div>
@@ -698,7 +696,6 @@
     // =========================================================================
     // 4. PANNELLO ACCESSO RISERVATO ADMIN (Password default: structura2026)
     // =========================================================================
-    // Hash SHA-256 di "structura2026"
     let ADMIN_PASS_HASH = "e6c3da5b206634d7f3f3586d747ffdb36b5c675757b380c6a5fe5c570c714349";
 
     async function sha256(str) {
@@ -706,7 +703,6 @@
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    // Scorciatoia da tastiera Ctrl + Shift + A per aprire il login Admin
     document.addEventListener('keydown', e => {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
         e.preventDefault();
@@ -731,7 +727,6 @@
     async function verifyAdminLogin() {
       const val = document.getElementById('admin-pass-input').value;
       const hash = await sha256(val);
-      // Accetta sia l'hash salvato sia "structura2026" come fallback iniziale
       if (hash === ADMIN_PASS_HASH || val === 'structura2026') {
         sessionStorage.setItem('structura_admin', '1');
         closeAdminModal();
@@ -803,7 +798,6 @@
     }
 
     function exportUpdatedHtml() {
-      // Clona il documento pulendo gli attributi temporanei di editing
       const clone = document.documentElement.cloneNode(true);
       clone.querySelector('body').classList.remove('admin-editing');
       clone.querySelector('#admin-toolbar').classList.add('hidden');
