@@ -1,839 +1,173 @@
 <!DOCTYPE html>
-<html lang="it" class="dark scroll-smooth"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Structura — Crea il tuo Server Discord con l'AI</title>
-  <meta name="description" content="Structura progetta, costruisce e mette in sicurezza il tuo server Discord con l'AI in 30 secondi: ruoli, permessi, verifica Captcha anti-bot, ticket nativi e font personalizzati.">
-  <link rel="icon" type="image/png" href="./logo.png">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            void: '#06040D',
-            panel: '#0E0A1D',
-            panelLight: '#150F2B',
-            neon: '#8B5CF6',
-            neonBright: '#A855F7',
-            neonSoft: '#C084FC',
-          },
-        },
-      },
-    };
-  </script>
-
-  <style>
-    :root {
-      color-scheme: dark;
-      --accent: #8b5cf6;
-      --accent-bright: #a855f7;
-      --accent-glow: rgba(139, 92, 246, 0.45);
-    }
-
-    html, body {
-      background-color: #06040d !important;
-      color: #f3f0ff;
-      overflow-x: hidden;
-    }
-
-    /* Sfondo nero siderale + nebulosa viola + griglia cyber combinati */
-    .nebula-bg {
-      background-color: #06040d !important;
-      background-image:
-        radial-gradient(circle at 50% 12%, rgba(139, 92, 246, 0.25) 0%, rgba(88, 28, 135, 0.08) 38%, transparent 70%),
-        radial-gradient(circle at 85% 65%, rgba(168, 85, 247, 0.12) 0%, transparent 50%),
-        radial-gradient(circle at 15% 80%, rgba(99, 102, 241, 0.12) 0%, transparent 50%),
-        linear-gradient(to right, rgba(139, 92, 246, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 46px 46px, 46px 46px;
-    }
-
-    /* Animazioni Logo & Orbite */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
-    }
-
-    @keyframes orbitSpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    @keyframes orbitSpinReverse {
-      0% { transform: rotate(360deg); }
-      100% { transform: rotate(0deg); }
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 28px rgba(139, 92, 246, 0.35), 0 0 60px rgba(168, 85, 247, 0.18); }
-      50% { box-shadow: 0 0 42px rgba(168, 85, 247, 0.65), 0 0 90px rgba(139, 92, 246, 0.32); }
-    }
-
-    @keyframes shimmer {
-      0% { background-position: -200% center; }
-      100% { background-position: 200% center; }
-    }
-
-    .animate-float {
-      animation: floatSlow 5.5s ease-in-out infinite;
-    }
-
-    .animate-orbit {
-      animation: orbitSpin 18s linear infinite;
-    }
-
-    .animate-orbit-reverse {
-      animation: orbitSpinReverse 26s linear infinite;
-    }
-
-    .logo-glow {
-      animation: pulseGlow 4s ease-in-out infinite;
-    }
-
-    .text-gradient-purple {
-      background: linear-gradient(120deg, #ffffff 15%, #d8b4fe 50%, #9333ea 90%);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shimmer 6s linear infinite;
-    }
-
-    .glass-card {
-      background: linear-gradient(160deg, rgba(21, 15, 43, 0.85) 0%, rgba(11, 8, 24, 0.94) 100%);
-      border: 1px solid rgba(139, 92, 246, 0.22);
-      backdrop-filter: blur(14px);
-      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
-    }
-
-    .glass-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(192, 132, 252, 0.55);
-      box-shadow: 0 12px 35px -10px rgba(139, 92, 246, 0.35);
-    }
-
-    .btn-neon {
-      background: linear-gradient(135deg, #7c3aed 0%, #9333ea 50%, #a855f7 100%);
-      box-shadow: 0 0 24px rgba(139, 92, 246, 0.45);
-      transition: all 0.25s ease;
-    }
-
-    .btn-neon:hover {
-      transform: translateY(-2px) scale(1.01);
-      box-shadow: 0 0 36px rgba(168, 85, 247, 0.75);
-    }
-
-    /* Scroll reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
-    }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Evidenziazione campi modificabili in Admin Mode */
-    body.admin-editing [data-editable] {
-      outline: 1px dashed rgba(192, 132, 252, 0.75);
-      outline-offset: 4px;
-      border-radius: 6px;
-      cursor: text;
-    }
-    body.admin-editing [data-editable]:focus {
-      outline: 2px solid #c084fc;
-      background: rgba(139, 92, 246, 0.14);
-    }
-  </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-4{inset:1rem}.inset-8{inset:2rem}.-bottom-1\.5{bottom:-0.375rem}.-top-1\.5{top:-0.375rem}.-top-3\.5{top:-0.875rem}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.right-6{right:1.5rem}.top-0{top:0px}.z-0{z-index:0}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-8{margin-bottom:2rem}.ml-2{margin-left:0.5rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mt-2{margin-top:0.5rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-7{margin-top:1.75rem}.mt-8{margin-top:2rem}.mt-1\.5{margin-top:0.375rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-6{height:1.5rem}.h-60{height:15rem}.h-72{height:18rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-3{width:0.75rem}.w-6{width:1.5rem}.w-60{width:15rem}.w-72{width:18rem}.w-\[95\%\]{width:95%}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-12{gap:3rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-7{gap:1.75rem}.gap-x-6{column-gap:1.5rem}.gap-y-2{row-gap:0.5rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.scroll-smooth{scroll-behavior:smooth}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-fuchsia-400\/30{border-color:rgb(232 121 249 / 0.3)}.border-purple-400{--tw-border-opacity:1;border-color:rgb(192 132 252 / var(--tw-border-opacity, 1))}.border-purple-400\/30{border-color:rgb(192 132 252 / 0.3)}.border-purple-400\/35{border-color:rgb(192 132 252 / 0.35)}.border-purple-400\/40{border-color:rgb(192 132 252 / 0.4)}.border-purple-400\/55{border-color:rgb(192 132 252 / 0.55)}.border-purple-400\/60{border-color:rgb(192 132 252 / 0.6)}.border-purple-500\/15{border-color:rgb(168 85 247 / 0.15)}.border-purple-500\/20{border-color:rgb(168 85 247 / 0.2)}.border-purple-500\/30{border-color:rgb(168 85 247 / 0.3)}.border-purple-500\/35{border-color:rgb(168 85 247 / 0.35)}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.border-indigo-400\/35{border-color:rgb(129 140 248 / 0.35)}.border-emerald-400\/35{border-color:rgb(52 211 153 / 0.35)}.bg-\[\#05030B\]{--tw-bg-opacity:1;background-color:rgb(5 3 11 / var(--tw-bg-opacity, 1))}.bg-\[\#06040D\]{--tw-bg-opacity:1;background-color:rgb(6 4 13 / var(--tw-bg-opacity, 1))}.bg-\[\#06040D\]\/85{background-color:rgb(6 4 13 / 0.85)}.bg-\[\#070412\]{--tw-bg-opacity:1;background-color:rgb(7 4 18 / var(--tw-bg-opacity, 1))}.bg-\[\#090714\]{--tw-bg-opacity:1;background-color:rgb(9 7 20 / var(--tw-bg-opacity, 1))}.bg-\[\#100A22\]{--tw-bg-opacity:1;background-color:rgb(16 10 34 / var(--tw-bg-opacity, 1))}.bg-\[\#120B26\]\/95{background-color:rgb(18 11 38 / 0.95)}.bg-amber-400\/80{background-color:rgb(251 191 36 / 0.8)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-400\/80{background-color:rgb(52 211 153 / 0.8)}.bg-fuchsia-400{--tw-bg-opacity:1;background-color:rgb(232 121 249 / var(--tw-bg-opacity, 1))}.bg-purple-400{--tw-bg-opacity:1;background-color:rgb(192 132 252 / var(--tw-bg-opacity, 1))}.bg-purple-400\/20{background-color:rgb(192 132 252 / 0.2)}.bg-purple-500\/15{background-color:rgb(168 85 247 / 0.15)}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.bg-purple-600\/30{background-color:rgb(147 51 234 / 0.3)}.bg-purple-900\/50{background-color:rgb(88 28 135 / 0.5)}.bg-purple-950\/30{background-color:rgb(59 7 100 / 0.3)}.bg-purple-950\/40{background-color:rgb(59 7 100 / 0.4)}.bg-purple-950\/50{background-color:rgb(59 7 100 / 0.5)}.bg-purple-950\/60{background-color:rgb(59 7 100 / 0.6)}.bg-rose-500\/80{background-color:rgb(244 63 94 / 0.8)}.bg-rose-950\/50{background-color:rgb(76 5 25 / 0.5)}.bg-black\/40{background-color:rgb(0 0 0 / 0.4)}.bg-purple-950\/25{background-color:rgb(59 7 100 / 0.25)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-indigo-950\/25{background-color:rgb(30 27 75 / 0.25)}.bg-rose-600\/80{background-color:rgb(225 29 72 / 0.8)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-emerald-950\/20{background-color:rgb(2 44 34 / 0.2)}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-\[\#1B1138\]{--tw-gradient-from:#1B1138 var(--tw-gradient-from-position);--tw-gradient-to:rgb(27 17 56 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-purple-500{--tw-gradient-from:#a855f7 var(--tw-gradient-from-position);--tw-gradient-to:rgb(168 85 247 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-\[\#0B0719\]{--tw-gradient-to:#0B0719 var(--tw-gradient-to-position)}.to-fuchsia-500{--tw-gradient-to:#d946ef var(--tw-gradient-to-position)}.object-cover{object-fit:cover}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.p-2\.5{padding:0.625rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-16{padding-top:4rem;padding-bottom:4rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.pb-20{padding-bottom:5rem}.pb-3{padding-bottom:0.75rem}.pb-5{padding-bottom:1.25rem}.pt-14{padding-top:3.5rem}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-\[1\.08\]{line-height:1.08}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-\[\#F3F0FF\]{--tw-text-opacity:1;color:rgb(243 240 255 / var(--tw-text-opacity, 1))}.text-purple-100{--tw-text-opacity:1;color:rgb(243 232 255 / var(--tw-text-opacity, 1))}.text-purple-100\/90{color:rgb(243 232 255 / 0.9)}.text-purple-200{--tw-text-opacity:1;color:rgb(233 213 255 / var(--tw-text-opacity, 1))}.text-purple-200\/75{color:rgb(233 213 255 / 0.75)}.text-purple-200\/80{color:rgb(233 213 255 / 0.8)}.text-purple-200\/85{color:rgb(233 213 255 / 0.85)}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.text-purple-300\/45{color:rgb(216 180 254 / 0.45)}.text-purple-300\/70{color:rgb(216 180 254 / 0.7)}.text-purple-300\/80{color:rgb(216 180 254 / 0.8)}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-purple-200\/70{color:rgb(233 213 255 / 0.7)}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-purple-100\/85{color:rgb(243 232 255 / 0.85)}.opacity-45{opacity:0.45}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_12px_\#e879f9\]{--tw-shadow:0 0 12px #e879f9;--tw-shadow-colored:0 0 12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_15px_\#c084fc\]{--tw-shadow:0 0 15px #c084fc;--tw-shadow-colored:0 0 15px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_50px_rgba\(139\2c 92\2c 246\2c 0\.3\)\]{--tw-shadow:0 0 50px rgba(139,92,246,0.3);--tw-shadow-colored:0 0 50px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-purple-600\/30{--tw-shadow-color:rgb(147 51 234 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-purple-950{--tw-shadow-color:#3b0764;--tw-shadow:var(--tw-shadow-colored)}.blur-2xl{--tw-blur:blur(40px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-purple-600 *::selection{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-purple-600::selection{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.file\:mr-3::file-selector-button{margin-right:0.75rem}.file\:rounded-lg::file-selector-button{border-radius:0.5rem}.file\:border-0::file-selector-button{border-width:0px}.file\:bg-purple-700::file-selector-button{--tw-bg-opacity:1;background-color:rgb(126 34 206 / var(--tw-bg-opacity, 1))}.file\:px-3::file-selector-button{padding-left:0.75rem;padding-right:0.75rem}.file\:py-1\.5::file-selector-button{padding-top:0.375rem;padding-bottom:0.375rem}.file\:text-xs::file-selector-button{font-size:0.75rem;line-height:1rem}.file\:font-semibold::file-selector-button{font-weight:600}.file\:text-white::file-selector-button{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:border-purple-300:hover{--tw-border-opacity:1;border-color:rgb(216 180 254 / var(--tw-border-opacity, 1))}.hover\:border-purple-400:hover{--tw-border-opacity:1;border-color:rgb(192 132 252 / var(--tw-border-opacity, 1))}.hover\:bg-purple-800:hover{--tw-bg-opacity:1;background-color:rgb(107 33 168 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-900\/50:hover{background-color:rgb(88 28 135 / 0.5)}.hover\:bg-purple-900\/60:hover{background-color:rgb(88 28 135 / 0.6)}.hover\:bg-rose-900\/60:hover{background-color:rgb(136 19 55 / 0.6)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:opacity-100:hover{opacity:1}.hover\:file\:bg-purple-600::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.focus\:border-purple-400:focus{--tw-border-opacity:1;border-color:rgb(192 132 252 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.group[open] .group-open\:rotate-45{--tw-rotate:45deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:inline-flex{display:inline-flex}.sm\:h-64{height:16rem}.sm\:h-80{height:20rem}.sm\:w-64{width:16rem}.sm\:w-80{width:20rem}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-8{padding:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:inline{display:inline}.md\:flex{display:flex}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:pb-28{padding-bottom:7rem}.md\:pt-20{padding-top:5rem}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:mx-0{margin-left:0px;margin-right:0px}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:justify-start{justify-content:flex-start}.lg\:text-left{text-align:left}.lg\:text-6xl{font-size:3.75rem;line-height:1}}</style></head>
-<body class="nebula-bg min-h-screen bg-[#06040D] text-[#F3F0FF] selection:bg-purple-600 selection:text-white">
-
-  <!-- Particelle fluttuanti decorative -->
-  <div id="particles" class="pointer-events-none fixed inset-0 z-0 overflow-hidden"></div>
-
-  <!-- NAVBAR -->
-  <header class="sticky top-0 z-40 border-b border-purple-500/15 bg-[#06040D]/85 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
-      <a href="#" class="flex items-center gap-3 group">
-        <div class="relative h-10 w-10 overflow-hidden rounded-xl border border-purple-400/40 shadow-lg shadow-purple-600/30 transition-transform group-hover:scale-105 bg-[#06040D]">
-          <img id="nav-logo" src="./logo.png" alt="Structura Logo" class="h-full w-full object-cover">
-        </div>
-        <span class="text-xl font-extrabold tracking-tight text-white">
-          Structura<span class="text-purple-400">.ai</span>
-        </span>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="page.title">Structura v3.0 — AI Discord Server Builder, Music & Security Suite</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="Structura Logo" class="brand-img" />
+        <span>Structura <small style="color:#a78bfa;font-weight:700;">v3.0</small></span>
       </a>
-
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-purple-200/80">
-        <a href="#features" class="hover:text-white transition" data-i18n="nav_features">Funzioni</a>
-        <a href="#demo" class="hover:text-white transition" data-i18n="nav_demo">Demo Live</a>
-        <a href="#pricing" class="hover:text-white transition" data-i18n="nav_pricing">Prezzi</a>
-        <a href="#faq" class="hover:text-white transition" data-i18n="nav_faq">FAQ</a>
+      <nav class="nav-links">
+        <a href="#features" data-i18n="nav.features">Funzionalità</a>
+        <a href="#music" data-i18n="nav.music">Music &amp; Moduli</a>
+        <a href="#pricing" data-i18n="nav.pricing">Prezzi</a>
+        <a href="dashboard.html" data-i18n="nav.dashboard">Web Dashboard</a>
       </nav>
-
-      <div class="flex items-center gap-2.5">
-        <button id="lang-toggle" onclick="toggleLang()" class="rounded-lg border border-purple-500/30 bg-purple-950/40 px-2.5 py-1.5 text-xs font-semibold text-purple-200 hover:border-purple-400 hover:text-white transition">
-          🇮🇹 IT
-        </button>
-        <a id="nav-support-btn" href="https://discord.gg/qsHfrWUEn9" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-purple-500/30 bg-purple-950/30 px-3.5 py-2 text-xs font-semibold text-purple-200 hover:border-purple-400 hover:text-white transition">
-          Support
-        </a>
-        <a id="nav-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&amp;permissions=2279833028001015&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener" class="btn-neon rounded-lg px-4 py-2 text-xs sm:text-sm font-bold text-white" data-editable="cta_invite_nav">
-          + Invita Bot
-        </a>
+      <div class="nav-actions">
+        <button id="lang-toggle-btn" class="lang-toggle" type="button" title="Switch language">🇮🇹 IT</button>
+        <a href="dashboard.html" class="btn btn-secondary btn-sm" data-i18n="nav.dashboard_gui">Dashboard GUI</a>
+        <a id="nav-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-primary btn-sm" data-i18n="nav.add_server">Aggiungi al Server</a>
       </div>
     </div>
   </header>
 
-  <!-- HERO SECTION -->
-  <main class="relative z-10">
-    <section class="mx-auto max-w-6xl px-5 pt-14 pb-20 md:pt-20 md:pb-28">
-      <div class="grid items-center gap-12 lg:grid-cols-12">
-        <!-- Colonna Testo -->
-        <div class="lg:col-span-7 text-center lg:text-left">
-          <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-purple-400/30 bg-purple-950/60 px-3.5 py-1.5 text-xs font-semibold text-purple-200 shadow-inner">
-            <span class="h-2 w-2 rounded-full bg-purple-400 animate-ping"></span>
-            <span data-editable="hero_badge">NUOVO • Verifica Captcha, Ticket Nativi &amp; Font Custom</span>
-          </div>
-
-          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] text-white" data-editable="hero_title">
-            Crea il tuo server Discord <span class="text-gradient-purple">con l'AI</span> in 30 secondi.
-          </h1>
-
-          <p class="mt-5 max-w-2xl mx-auto lg:mx-0 text-base sm:text-lg text-purple-200/80 leading-relaxed" data-editable="hero_subtitle">
-            Descrivi il server che desideri in un semplice prompt: <strong>Structura</strong> genera ruoli, permessi granulari, canali con messaggi guida, sistema di <strong>verifica anti-bot</strong>, <strong>ticket privati</strong> senza bot esterni e audit di sicurezza.
-          </p>
-
-          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
-            <a id="hero-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&amp;permissions=2279833028001015&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener" class="btn-neon w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm sm:text-base font-extrabold text-white" data-editable="hero_cta_primary">
-              ⚡ Aggiungi a Discord Gratis
-            </a>
-            <a href="#pricing" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-purple-400/35 bg-purple-950/50 px-6 py-3.5 text-sm sm:text-base font-bold text-purple-100 hover:border-purple-300 hover:bg-purple-900/50 transition" data-editable="hero_cta_secondary">
-              ⭐ Structura Pro (€3,99)
-            </a>
-          </div>
-
-          <div class="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs text-purple-300/80">
-            <span>✓ Nessuna API Key richiesta</span>
-            <span>✓ Italiano &amp; Inglese automatici</span>
-            <span>✓ Zero abbonamenti mensili</span>
-          </div>
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="badge" id="live-status-badge">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text" data-i18n="hero.connecting">Connessione a Structura v3.0...</span>
+        </div>
+        <h1><span data-i18n="hero.title_1">Costruisci, proteggi e gestisci il tuo server Discord con </span><span class="gradient-text">Structura AI</span></h1>
+        <p data-i18n="hero.subtitle">Un unico bot universale: AI Server Builder, modifiche chirurgiche con mantenimento automatico del font, Security Audit & Auto-Fix, Music Bot (YouTube & SoundCloud), Ticket Multi-Categoria, Auto-Mod e Web Dashboard.</p>
+        <div class="hero-cta">
+          <a id="hero-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-primary" data-i18n="hero.cta_add">⚡ Aggiungi Structura Gratis</a>
+          <a href="dashboard.html" class="btn btn-secondary" data-i18n="hero.cta_dash">🎛️ Apri Web Dashboard</a>
+          <a href="https://discord.gg/pHRpEdKsxp" target="_blank" class="btn btn-secondary" data-i18n="hero.cta_freepro">🎁 Pro Gratis (10 Inviti)</a>
         </div>
 
-        <!-- Colonna Logo Animato con Orbite -->
-        <div class="lg:col-span-5 flex justify-center">
-          <div class="relative flex items-center justify-center w-72 h-72 sm:w-80 sm:h-80">
-            <!-- Anello orbitale esterno -->
-            <div class="absolute inset-0 rounded-full border border-purple-500/30 animate-orbit">
-              <span class="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-purple-400 shadow-[0_0_15px_#c084fc]"></span>
-            </div>
-            <!-- Anello orbitale interno -->
-            <div class="absolute inset-4 rounded-full border border-dashed border-fuchsia-400/30 animate-orbit-reverse">
-              <span class="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-fuchsia-400 shadow-[0_0_12px_#e879f9]"></span>
-            </div>
-            <!-- Bagliore centrale -->
-            <div class="absolute inset-8 rounded-full bg-purple-600/30 blur-2xl"></div>
-
-            <!-- Immagine Logo -->
-            <div class="relative z-10 w-60 h-60 sm:w-64 sm:h-64 rounded-full overflow-hidden border-2 border-purple-400/55 logo-glow animate-float bg-[#06040D]">
-              <img id="hero-logo" src="./logo.png" alt="Structura AI Discord Bot" class="w-full h-full object-cover">
-            </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="stat.guilds">Server Attivi</div>
+            <div class="stat-value" id="stat-guilds">—</div>
+            <div class="stat-sub" data-i18n="stat.guilds_sub">Live dal bot</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="stat.humans">Membri Reali (Umani)</div>
+            <div class="stat-value" id="stat-humans">—</div>
+            <div class="stat-sub" id="stat-bots">Bot esclusi</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="stat.builds">Server Costruiti / Edit</div>
+            <div class="stat-value" id="stat-builds">—</div>
+            <div class="stat-sub" data-i18n="stat.builds_sub">Con Structura AI</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="stat.latency">Latenza &amp; Audio</div>
+            <div class="stat-value" id="stat-latency">—</div>
+            <div class="stat-sub" id="stat-music">Music Engine</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FEATURES GRID -->
-    <section id="features" class="mx-auto max-w-6xl px-5 py-16">
-      <div class="text-center max-w-2xl mx-auto reveal visible">
-        <span class="text-xs font-bold uppercase tracking-widest text-purple-400">Tutto in un solo bot</span>
-        <h2 class="mt-2 text-3xl sm:text-4xl font-black text-white" data-editable="features_title">
-          Costruito per Community, Gaming &amp; Staff esigenti
-        </h2>
-        <p class="mt-3 text-sm sm:text-base text-purple-200/75" data-editable="features_subtitle">
-          Dimentica ore a configurare permessi e 5 bot diversi per ticket e verifica. Structura fa tutto nativamente.
-        </p>
-      </div>
-
-      <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <!-- Card 1 -->
-        <div class="glass-card rounded-2xl p-6 reveal visible">
-          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-400/30 text-xl">
-            🏗️
-          </div>
-          <h3 class="text-lg font-bold text-white" data-editable="feat1_title">Architettura AI Completa (`/crea`)</h3>
-          <p class="mt-2 text-sm text-purple-200/75 leading-relaxed" data-editable="feat1_desc">
-            Crea categorie, canali testuali e vocali (con limiti utenti Duo/Squad), ruoli gerarchici e messaggi introduttivi automatici in ogni singolo canale.
-          </p>
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="feat.title">Tutto quello che serve a una community moderna</h2>
+          <p data-i18n="feat.sub">Niente più 8 bot diversi da configurare a mano. Structura unisce AI, sicurezza, musica e moderazione in un solo pannello.</p>
         </div>
-
-        <!-- Card 2 -->
-        <div class="glass-card rounded-2xl p-6 reveal visible">
-          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-400/30 text-xl">
-            🛡️
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-icon">🏗️</div>
+            <h3 data-i18n="feat.1.t">AI Server Builder (/crea)</h3>
+            <p data-i18n="feat.1.d">Descrivi il server che vuoi: Structura genera ruoli con permessi granulari, categorie, canali, embed di benvenuto, regolamento e font Unicode personalizzati.</p>
           </div>
-          <h3 class="text-lg font-bold text-white" data-editable="feat2_title">Verifica Captcha Anti-Bot</h3>
-          <p class="mt-2 text-sm text-purple-200/75 leading-relaxed" data-editable="feat2_desc">
-            Protegge il server dai raid: i nuovi utenti vedono solo il canale verifica, risolvono il Captcha + calcolo rapido e sbloccano il ruolo Verificato.
-          </p>
-        </div>
-
-        <!-- Card 3 -->
-        <div class="glass-card rounded-2xl p-6 reveal visible">
-          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-400/30 text-xl">
-            🎫
+          <div class="card">
+            <div class="card-icon">✏️</div>
+            <h3 data-i18n="feat.2.t">AI Editor Auto-Font (/modifica)</h3>
+            <p data-i18n="feat.2.d">Aggiungi aree VIP, fazioni o canali vocali su un server già esistente: Structura rileva e mantiene automaticamente il font e il separatore del tuo server.</p>
           </div>
-          <h3 class="text-lg font-bold text-white" data-editable="feat3_title">Sistema Ticket Nativo</h3>
-          <p class="mt-2 text-sm text-purple-200/75 leading-relaxed" data-editable="feat3_desc">
-            Pannello interattivo con apertura canali 100% privati (visibili solo all'utente e allo Staff), pulsante Claim e chiusura con transcript <code>.txt</code> nei log.
-          </p>
-        </div>
-
-        <!-- Card 4 -->
-        <div class="glass-card rounded-2xl p-6 reveal visible">
-          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-400/30 text-xl">
-            🔍
+          <div class="card">
+            <div class="card-icon">🛡️</div>
+            <h3 data-i18n="feat.3.t">Security Audit &amp; Auto-Fix</h3>
+            <p data-i18n="feat.3.d">Scansiona permessi pericolosi su @everyone, canali staff esposti e conflitti tra ruoli sovrapposti (Allow &gt; Deny), con risoluzione in 1 clic.</p>
           </div>
-          <h3 class="text-lg font-bold text-white" data-editable="feat4_title">Audit Sicurezza &amp; Auto-Fix (`/analizza`)</h3>
-          <p class="mt-2 text-sm text-purple-200/75 leading-relaxed" data-editable="feat4_desc">
-            Scansiona permessi pericolosi su <code>@everyone</code>, canali staff esposti, verifica assente e ruoli a rischio, risolvendo tutto con un clic.
-          </p>
-        </div>
-
-        <!-- Card 5 -->
-        <div class="glass-card rounded-2xl p-6 reveal visible">
-          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-400/30 text-xl">
-            🔤
+          <div class="card" id="music">
+            <div class="card-icon">🎵</div>
+            <h3 data-i18n="feat.4.t">Music Bot Integrato</h3>
+            <p data-i18n="feat.4.d">Riproduci brani e playlist da YouTube e SoundCloud tramite ricerca o link diretto con controlli interattivi: pausa, skip, loop, shuffle e volume.</p>
           </div>
-          <h3 class="text-lg font-bold text-white" data-editable="feat5_title">Font Unicode Personalizzati</h3>
-          <p class="mt-2 text-sm text-purple-200/75 leading-relaxed" data-editable="feat5_desc">
-            Scegli tra 6 stili tipografici (ꜱᴍᴀʟʟ ᴄᴀᴘꜱ, 𝗯𝗼𝗹𝗱, 𝑖𝑡𝑎𝑙𝑖𝑐, 𝚖𝚘𝚗𝚘𝚜𝚙𝚊𝚌𝚎, ｆｕｌｌｗｉｄｔｈ) per rendere unico il design di categorie e canali.
-          </p>
-        </div>
-
-        <!-- Card 6 -->
-        <div class="glass-card rounded-2xl p-6 reveal visible">
-          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-400/30 text-xl">
-            📘
+          <div class="card">
+            <div class="card-icon">🎫</div>
+            <h3 data-i18n="feat.5.t">Ticket Multi-Categoria</h3>
+            <p data-i18n="feat.5.d">Pannello con menu a tendina personalizzabile, sistema Claim per lo Staff, aggiunta utenti e salvataggio automatico dei transcript in formato .txt.</p>
           </div>
-          <h3 class="text-lg font-bold text-white" data-editable="feat6_title">Modifiche Chirurgiche &amp; Guida Permessi</h3>
-          <p class="mt-2 text-sm text-purple-200/75 leading-relaxed" data-editable="feat6_desc">
-            Aggiorna il server in ogni momento con <code>/modifica</code> e ricevi una guida dettagliata su chi può accedere a ciascuna categoria e ruolo.
-          </p>
+          <div class="card">
+            <div class="card-icon">🤖</div>
+            <h3 data-i18n="feat.6.t">Auto-Mod, Livelli &amp; Temp Voice</h3>
+            <p data-i18n="feat.6.d">Anti-Spam, Anti-Inviti, Anti-Scam, Anti-Raid, sistema XP/Livelli con ruoli premio, Giveaway automatici, Suggerimenti e stanze vocali Join-to-Create.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- LIVE INTERACTIVE PREVIEW -->
-    <section id="demo" class="mx-auto max-w-5xl px-5 py-16 reveal visible">
-      <div class="glass-card rounded-3xl p-6 sm:p-8 border-purple-400/30">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-purple-500/20 pb-5">
-          <div>
-            <span class="text-xs font-mono uppercase tracking-wider text-purple-400">Anteprima Interattiva</span>
-            <h2 class="text-2xl font-extrabold text-white mt-1">Guarda Structura in azione</h2>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="runDemo('gaming')" class="demo-tab rounded-lg bg-purple-950/60 border border-purple-500/30 px-3 py-1.5 text-xs font-semibold text-purple-200 hover:text-white transition" data-preset="gaming">🎮 Gaming + Font</button>
-            <button onclick="runDemo('support')" class="demo-tab rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-bold text-white transition" data-preset="support">🎫 Supporto &amp; Ticket</button>
-            <button onclick="runDemo('audit')" class="demo-tab rounded-lg bg-purple-950/60 border border-purple-500/30 px-3 py-1.5 text-xs font-semibold text-purple-200 hover:text-white transition" data-preset="audit">🛡️ Security Audit</button>
-          </div>
+    <section class="section" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="price.title">Prezzo semplice, zero abbonamenti</h2>
+          <p data-i18n="price.sub">Inizia gratis o sblocca Structura Pro una volta sola per sempre su un server — oppure ottienilo gratis invitando 10 amici.</p>
         </div>
-
-        <!-- Finestra finta Discord -->
-        <div class="mt-6 rounded-2xl bg-[#090714] border border-purple-500/20 p-5 font-mono text-xs sm:text-sm">
-          <div class="flex items-center gap-2 text-purple-300/70 mb-4">
-            <span class="h-3 w-3 rounded-full bg-rose-500/80"></span>
-            <span class="h-3 w-3 rounded-full bg-amber-400/80"></span>
-            <span class="h-3 w-3 rounded-full bg-emerald-400/80"></span>
-            <span id="demo-cmd" class="ml-2 text-purple-200 font-semibold">🎫 Ticket #0014 — Problema attivazione licenza Pro</span>
-          </div>
-          <div id="demo-output" class="space-y-3 text-purple-100/90 leading-relaxed">
-          <div class="rounded-xl border border-indigo-400/35 bg-indigo-950/25 p-3.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-white">🎫 Ticket #0014 — Visibile SOLO a @Utente e @Staff</span>
-              <span class="rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] text-emerald-300">🟢 Aperto</span>
+        <div class="pricing-grid">
+          <div class="pricing-card">
+            <div>
+              <span class="badge">FREE STARTER</span>
+              <div class="price" style="margin-top:12px;">€0 <span data-i18n="price.free_period">/ per sempre</span></div>
             </div>
-            <p class="mt-2 text-xs text-purple-200/80">Canale privato <code>#ticket-0014-marco</code> creato automaticamente senza bot esterni. Alla chiusura invia il transcript <code>.txt</code> in <code>#🔒・log-sicurezza</code>.</p>
-            <div class="mt-3 flex gap-2">
-              <span class="rounded bg-slate-700 px-2.5 py-1 text-[11px] text-white">✋ Prendi in carico</span>
-              <span class="rounded bg-rose-600/80 px-2.5 py-1 text-[11px] text-white">🔒 Chiudi Ticket</span>
-            </div>
-          </div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PRICING SECTION -->
-    <section id="pricing" class="mx-auto max-w-5xl px-5 py-16">
-      <div class="text-center max-w-2xl mx-auto reveal visible">
-        <span class="text-xs font-bold uppercase tracking-widest text-purple-400">Prezzi Trasparenti</span>
-        <h2 class="mt-2 text-3xl sm:text-4xl font-black text-white" data-editable="pricing_title">
-          Inizia gratis. Sblocca il Pro per sempre.
-        </h2>
-        <p class="mt-3 text-sm sm:text-base text-purple-200/75" data-editable="pricing_subtitle">
-          Nessun abbonamento ricorrente. Paghi una sola volta e il tuo server resta Structura Pro a vita.
-        </p>
-      </div>
-
-      <div class="mt-12 grid gap-6 md:grid-cols-2 items-stretch">
-        <!-- Piano Free -->
-        <div class="glass-card rounded-3xl p-8 flex flex-col justify-between reveal visible">
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-bold uppercase tracking-wider text-purple-300">Free Starter</span>
-              <span class="rounded-full bg-purple-500/15 px-3 py-1 text-xs font-semibold text-purple-200">Per provare</span>
-            </div>
-            <div class="mt-4 flex items-baseline gap-1">
-              <span class="text-4xl font-black text-white">€0</span>
-              <span class="text-sm text-purple-300/70">/ per sempre</span>
-            </div>
-            <ul class="mt-6 space-y-3 text-sm text-purple-200/85">
-              <li>✓ <strong>1 creazione</strong> server completa con AI (<code>/crea</code>)</li>
-              <li>✓ <strong>2 modifiche</strong> AI mirate (<code>/modifica</code>)</li>
-              <li>✓ Messaggi introduttivi automatici in ogni canale</li>
-              <li>✓ Report sicurezza gratuito (<code>/analizza</code>)</li>
-              <li class="text-purple-300/45">✕ Permessi privati per fazioni/VIP</li>
-              <li class="text-purple-300/45">✕ Auto-Fix sicurezza con 1 clic</li>
+            <ul class="check-list">
+              <li data-i18n-html="price.f1">✅ 1 creazione completa con <code>/crea</code> (fino a 12 canali)</li>
+              <li data-i18n-html="price.f2">✅ 2 modifiche AI con <code>/modifica</code></li>
+              <li data-i18n-html="price.f3">✅ Audit Sicurezza &amp; Consigli 100% gratuiti</li>
+              <li data-i18n-html="price.f4">✅ Music Bot, Auto-Mod, Moderazione, Livelli XP, Giveaway</li>
+              <li data-i18n-html="price.f5">✅ Ticket Multi-Categoria &amp; Vocali Temporanee</li>
             </ul>
+            <a href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-secondary" data-i18n="price.f_btn">Inizia Gratis</a>
           </div>
-          <a id="free-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&amp;permissions=2279833028001015&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener" class="mt-8 block w-full rounded-xl border border-purple-400/40 bg-purple-950/50 py-3 text-center text-sm font-bold text-white hover:bg-purple-900/60 transition">
-            Invita Structura Gratis
-          </a>
-        </div>
-
-        <!-- Piano Pro -->
-        <div class="relative rounded-3xl p-8 flex flex-col justify-between border-2 border-purple-400 bg-gradient-to-b from-[#1B1138] to-[#0B0719] shadow-[0_0_50px_rgba(139,92,246,0.3)] reveal visible">
-          <div class="absolute -top-3.5 right-6 rounded-full bg-gradient-to-r from-purple-500 to-fuchsia-500 px-3.5 py-1 text-xs font-extrabold text-white shadow-lg">
-            ⭐ PIÙ SCELTO • LIFETIME
-          </div>
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-bold uppercase tracking-wider text-purple-300">Structura Pro</span>
-              <span class="rounded-full bg-purple-400/20 px-3 py-1 text-xs font-semibold text-purple-200">Licenza Server a Vita</span>
+          <div class="pricing-card pro">
+            <div>
+              <span class="badge">⭐ STRUCTURA PRO (LIFETIME)</span>
+              <div class="price" style="margin-top:12px;">€3,99 <span data-i18n="price.pro_period">una tantum</span></div>
             </div>
-            <div class="mt-4 flex items-baseline gap-2">
-              <span class="text-5xl font-black text-white" data-editable="pro_price">€3,99</span>
-              <span class="text-sm text-purple-200/80" data-editable="pro_price_note">una tantum • per sempre</span>
-            </div>
-            <ul class="mt-6 space-y-3 text-sm text-purple-100">
-              <li>⚡ <strong>Generazioni <code>/crea</code> illimitate</strong> fino a 45+ canali</li>
-              <li>⚡ <strong>Modifiche AI <code>/modifica</code> illimitate</strong></li>
-              <li>⚡ <strong>Aree Private VIP &amp; Fazioni</strong> (<code>allowed_roles</code>)</li>
-              <li>⚡ <strong>Auto-Fix Sicurezza con 1 clic</strong> + Verifica Anti-Bot</li>
-              <li>⚡ <strong>Sistema Ticket Nativo</strong> con transcript automatici</li>
-              <li>⚡ <strong>Tutti i Font Unicode</strong> + Cooldown ridotto a 15s</li>
+            <ul class="check-list">
+              <li data-i18n-html="price.p1">⚡ Generazioni <code>/crea</code> illimitate fino a 45+ canali</li>
+              <li data-i18n-html="price.p2">⚡ Modifiche AI <code>/modifica</code> illimitate con auto-font</li>
+              <li data-i18n-html="price.p3">⚡ Categorie private per fazioni e aree VIP (<code>allowed_roles</code>)</li>
+              <li data-i18n-html="price.p4">⚡ 1-Click Security Auto-Fix (incluso Captcha &amp; ruoli sovrapposti)</li>
+              <li data-i18n-html="price.p5">⚡ Accesso completo alla Web Dashboard GUI</li>
+              <li data-i18n-html="price.p6">🎁 <strong>Oppure GRATIS</strong> con 10 inviti validi nel server di supporto!</li>
             </ul>
-          </div>
-          <div class="mt-8">
-            <a id="pro-buy-btn" href="https://buy.stripe.com/bJedR97PV6ypb5g0865wI01" target="_blank" rel="noopener" class="btn-neon block w-full rounded-xl py-3.5 text-center text-sm sm:text-base font-extrabold text-white" data-editable="pro_cta">
-              ⚡ Ottieni Structura Pro (€3,99)
-            </a>
-            <p class="mt-2.5 text-center text-[11px] text-purple-300/70">
-              Pagamento sicuro con Stripe • Ricevi subito la chiave da attivare con <code>/attiva</code>
-            </p>
+            <a href="https://buy.stripe.com/bJedR97PV6ypb5g0865wI01" target="_blank" class="btn btn-primary" data-i18n="price.p_btn">Sblocca Structura Pro (€3,99)</a>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section id="faq" class="mx-auto max-w-4xl px-5 py-16 reveal visible">
-      <h2 class="text-center text-3xl font-black text-white mb-8">Domande Frequenti</h2>
-      <div class="space-y-3">
-        <details class="glass-card rounded-2xl p-5 group">
-          <summary class="cursor-pointer font-bold text-white flex items-center justify-between">
-            <span>Come attivo Structura Pro dopo il pagamento?</span>
-            <span class="text-purple-400 transition group-open:rotate-45">+</span>
-          </summary>
-          <p class="mt-3 text-sm text-purple-200/80 leading-relaxed">
-            Appena completi il pagamento su Stripe verrai reindirizzato automaticamente alla pagina con la tua chiave univoca (<code>cs_live_...</code>). Ti basterà copiarla e digitare <code>/attiva chiave:LA_TUA_CHIAVE</code> nel tuo server Discord!
-          </p>
-        </details>
-
-        <details class="glass-card rounded-2xl p-5 group">
-          <summary class="cursor-pointer font-bold text-white flex items-center justify-between">
-            <span>Devo inserire una mia API Key di OpenAI o Gemini?</span>
-            <span class="text-purple-400 transition group-open:rotate-45">+</span>
-          </summary>
-          <p class="mt-3 text-sm text-purple-200/80 leading-relaxed">
-            No! Structura include già tutta l'infrastruttura AI pronta all'uso. Inviti il bot e inizi subito a costruire.
-          </p>
-        </details>
-
-        <details class="glass-card rounded-2xl p-5 group">
-          <summary class="cursor-pointer font-bold text-white flex items-center justify-between">
-            <span>Il bot cancella i canali esistenti quando uso /crea?</span>
-            <span class="text-purple-400 transition group-open:rotate-45">+</span>
-          </summary>
-          <p class="mt-3 text-sm text-purple-200/80 leading-relaxed">
-            Solo se imposti esplicitamente l'opzione <code>cancella_vecchi: True</code>. Altrimenti aggiunge le nuove categorie accanto a quelle esistenti, e prima di costruire ti mostra sempre l'anteprima completa da confermare.
-          </p>
-        </details>
       </div>
     </section>
   </main>
 
-  <!-- FOOTER -->
-  <footer class="relative z-10 border-t border-purple-500/15 bg-[#05030B] py-10 text-xs text-purple-300/70">
-    <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 px-5">
-      <div class="flex items-center gap-2.5">
-        <img src="./logo.png" alt="Structura" class="h-6 w-6 rounded-md bg-[#06040D]">
-        <span class="font-bold text-white">Structura AI</span>
-        <span>• © 2026 Tutti i diritti riservati</span>
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="logo.png" alt="Structura" style="width:24px;height:24px;border-radius:6px;object-fit:cover;" />
+        <span><strong>Structura v3.0</strong> — Universal AI Discord Bot</span>
       </div>
-      <div class="flex items-center gap-5">
-        <a id="footer-support" href="https://discord.gg/qsHfrWUEn9" target="_blank" rel="noopener" class="hover:text-white transition">Discord Supporto</a>
-        <a href="#pricing" class="hover:text-white transition">Structura Pro</a>
-        <button onclick="openAdminModal()" title="Accesso Riservato Admin" class="opacity-45 hover:opacity-100 text-purple-300 transition">
-          🔒 Admin
-        </button>
+      <div class="footer-links">
+        <a href="dashboard.html" data-i18n="nav.dashboard">Web Dashboard</a>
+        <a href="https://discord.gg/pHRpEdKsxp" target="_blank" data-i18n="footer.support">Server di Supporto</a>
+        <a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a>
+        <a href="terms.html" data-i18n="footer.terms">Termini di Servizio</a>
       </div>
     </div>
   </footer>
 
-  <!-- BARRA FLUTTUANTE ADMIN (VISIBILE SOLO DOPO IL LOGIN) -->
-  <div id="admin-toolbar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-4xl rounded-2xl border border-purple-400/60 bg-[#120B26]/95 p-3.5 shadow-2xl shadow-purple-950 backdrop-blur-xl hidden">
-    <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div class="flex items-center gap-2">
-        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        <strong class="text-white">Modalità Admin Attiva</strong>
-        <span class="hidden md:inline text-purple-300/80">— Clicca sui testi tratteggiati per modificarli</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openSettingsDrawer()" class="rounded-lg border border-purple-400/40 bg-purple-900/50 px-3 py-1.5 font-semibold text-white hover:bg-purple-800 transition">
-          ⚙️ Link &amp; Logo
-        </button>
-        <button onclick="exportUpdatedHtml()" class="btn-neon rounded-lg px-3.5 py-1.5 font-bold text-white">
-          💾 Esporta index.html
-        </button>
-        <button onclick="logoutAdmin()" class="rounded-lg border border-rose-500/40 bg-rose-950/50 px-2.5 py-1.5 font-semibold text-rose-200 hover:bg-rose-900/60 transition">
-          Esci
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- DRAWER IMPOSTAZIONI LINK / LOGO / PASSWORD -->
-  <div id="admin-settings-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm hidden">
-    <div class="w-full max-w-lg rounded-2xl border border-purple-400/40 bg-[#100A22] p-6 text-sm shadow-2xl">
-      <div class="flex items-center justify-between border-b border-purple-500/20 pb-3">
-        <h3 class="text-lg font-extrabold text-white">⚙️ Impostazioni Sito Riservate</h3>
-        <button onclick="closeSettingsDrawer()" class="text-purple-300 hover:text-white text-lg">✕</button>
-      </div>
-      <div class="mt-4 space-y-3.5">
-        <div>
-          <label class="block text-xs font-semibold text-purple-200 mb-1">Link Checkout Stripe Pro</label>
-          <input id="cfg-buy-url" type="url" class="w-full rounded-lg border border-purple-500/30 bg-[#070412] px-3 py-2 text-xs text-white focus:border-purple-400 focus:outline-none">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-purple-200 mb-1">Link Invito Bot Discord</label>
-          <input id="cfg-invite-url" type="url" class="w-full rounded-lg border border-purple-500/30 bg-[#070412] px-3 py-2 text-xs text-white focus:border-purple-400 focus:outline-none">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-purple-200 mb-1">Link Server Discord Supporto</label>
-          <input id="cfg-support-url" type="url" class="w-full rounded-lg border border-purple-500/30 bg-[#070412] px-3 py-2 text-xs text-white focus:border-purple-400 focus:outline-none">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-purple-200 mb-1">Cambia Logo in anteprima (carica immagine)</label>
-          <input id="cfg-logo-file" type="file" accept="image/*" onchange="previewNewLogo(event)" class="w-full text-xs text-purple-200 file:mr-3 file:rounded-lg file:border-0 file:bg-purple-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-purple-600">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-purple-200 mb-1">Nuova Password Admin (opzionale)</label>
-          <input id="cfg-new-pass" type="password" placeholder="Lascia vuoto per mantenere l'attuale" class="w-full rounded-lg border border-purple-500/30 bg-[#070412] px-3 py-2 text-xs text-white focus:border-purple-400 focus:outline-none">
-        </div>
-      </div>
-      <div class="mt-6 flex justify-end gap-2">
-        <button onclick="closeSettingsDrawer()" class="rounded-lg border border-purple-500/30 px-4 py-2 text-xs font-semibold text-purple-200">Annulla</button>
-        <button onclick="applyAdminSettings()" class="btn-neon rounded-lg px-4 py-2 text-xs font-bold text-white">Applica Modifiche</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL LOGIN ADMIN -->
-  <div id="admin-login-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm hidden">
-    <div class="w-full max-w-sm rounded-2xl border border-purple-400/40 bg-[#100A22] p-6 shadow-2xl">
-      <h3 class="text-lg font-extrabold text-white">🔒 Accesso Riservato</h3>
-      <p class="mt-1 text-xs text-purple-200/75">Inserisci la password amministratore per modificare il sito.</p>
-      <input id="admin-pass-input" type="password" placeholder="Password..." onkeydown="if(event.key==='Enter') verifyAdminLogin()" class="mt-4 w-full rounded-xl border border-purple-500/35 bg-[#06040D] px-3.5 py-2.5 text-sm text-white focus:border-purple-400 focus:outline-none">
-      <p id="admin-login-err" class="mt-2 hidden text-xs text-rose-400">Password non corretta.</p>
-      <div class="mt-5 flex justify-end gap-2">
-        <button onclick="closeAdminModal()" class="rounded-lg border border-purple-500/30 px-3.5 py-2 text-xs font-semibold text-purple-200">Annulla</button>
-        <button onclick="verifyAdminLogin()" class="btn-neon rounded-lg px-4 py-2 text-xs font-bold text-white">Accedi</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // =========================================================================
-    // 1. DEMO INTERATTIVA LIVE
-    // =========================================================================
-    const DEMOS = {
-      gaming: {
-        cmd: '/crea descrizione:"Server Gaming con verifica Captcha e ticket" font:small_caps',
-        html: `
-          <div class="rounded-xl border border-purple-500/30 bg-purple-950/25 p-3.5">
-            <div class="text-purple-300 font-bold">📐 Progetto Structura — CyberArena Gaming</div>
-            <div class="mt-1 text-xs text-purple-200/80">Moduli: 🛡️ Verifica Captcha • 🎫 Ticket Nativo • 🔤 Font: <code>small_caps</code></div>
-            <div class="mt-3 grid sm:grid-cols-2 gap-2 text-xs">
-              <div class="rounded-lg bg-black/40 p-2.5">
-                <div class="text-emerald-400 font-bold">🛡️・ᴠᴇʀɪꜰɪᴄᴀ</div>
-                <div class="text-purple-200/70 mt-1"># ✅・ᴠᴇʀɪꜰɪᴄᴀ [CAPTCHA]</div>
-              </div>
-              <div class="rounded-lg bg-black/40 p-2.5">
-                <div class="text-purple-300 font-bold">🎫・ꜱᴜᴘᴘᴏʀᴛᴏ</div>
-                <div class="text-purple-200/70 mt-1"># 🎫・ᴀᴘʀɪ-ᴛɪᴄᴋᴇᴛ [TICKETS]</div>
-              </div>
-              <div class="rounded-lg bg-black/40 p-2.5">
-                <div class="text-purple-300 font-bold">💬・ᴄᴏᴍᴍᴜɴɪᴛʏ</div>
-                <div class="text-purple-200/70 mt-1"># 💬・ᴄʜᴀᴛ-ɢᴇɴᴇʀᴀʟᴇ<br/># 🐛・ʙᴜɢ-ʀᴇᴘᴏʀᴛꜱ (+ Intro)</div>
-              </div>
-              <div class="rounded-lg bg-black/40 p-2.5">
-                <div class="text-amber-300 font-bold">⭐・ᴠɪᴘ ʟᴏᴜɴɢᴇ 🔑</div>
-                <div class="text-purple-200/70 mt-1">🔊・ᴠɪᴘ-ᴠᴏɪᴄᴇ [5 max]</div>
-              </div>
-            </div>
-          </div>`
-      },
-      support: {
-        cmd: '🎫 Ticket #0014 — Problema attivazione licenza Pro',
-        html: `
-          <div class="rounded-xl border border-indigo-400/35 bg-indigo-950/25 p-3.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-white">🎫 Ticket #0014 — Visibile SOLO a @Utente e @Staff</span>
-              <span class="rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] text-emerald-300">🟢 Aperto</span>
-            </div>
-            <p class="mt-2 text-xs text-purple-200/80">Canale privato <code>#ticket-0014-marco</code> creato automaticamente senza bot esterni. Alla chiusura invia il transcript <code>.txt</code> in <code>#🔒・log-sicurezza</code>.</p>
-            <div class="mt-3 flex gap-2">
-              <span class="rounded bg-slate-700 px-2.5 py-1 text-[11px] text-white">✋ Prendi in carico</span>
-              <span class="rounded bg-rose-600/80 px-2.5 py-1 text-[11px] text-white">🔒 Chiudi Ticket</span>
-            </div>
-          </div>`
-      },
-      audit: {
-        cmd: '/analizza — Scansione Sicurezza Server',
-        html: `
-          <div class="rounded-xl border border-emerald-400/35 bg-emerald-950/20 p-3.5">
-            <div class="font-bold text-emerald-300">🛡️ Audit di Sicurezza — Punteggio: 98/100 🟢 SICURO</div>
-            <div class="mt-1.5 text-xs text-purple-100/85">
-              ✓ Permessi <code>@everyone</code> blindati<br/>
-              ✓ Verifica Captcha anti-bot attiva<br/>
-              ✓ Canali Staff & Log nascosti al pubblico<br/>
-              ✓ Canali Regolamento & Info in sola lettura
-            </div>
-          </div>`
-      }
-    };
-
-    function runDemo(key) {
-      const d = DEMOS[key];
-      document.getElementById('demo-cmd').textContent = d.cmd;
-      document.getElementById('demo-output').innerHTML = d.html;
-      document.querySelectorAll('.demo-tab').forEach(btn => {
-        const active = btn.dataset.preset === key;
-        btn.className = active
-          ? 'demo-tab rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-bold text-white transition'
-          : 'demo-tab rounded-lg bg-purple-950/60 border border-purple-500/30 px-3 py-1.5 text-xs font-semibold text-purple-200 hover:text-white transition';
-      });
-    }
-    runDemo('gaming');
-
-    // =========================================================================
-    // 2. BILINGUE RAPIDO (IT / EN)
-    // =========================================================================
-    let currentLang = 'it';
-    const I18N_EN = {
-      nav_features: 'Features',
-      nav_demo: 'Live Demo',
-      nav_pricing: 'Pricing',
-      nav_faq: 'FAQ',
-    };
-    const I18N_IT = {
-      nav_features: 'Funzioni',
-      nav_demo: 'Demo Live',
-      nav_pricing: 'Prezzi',
-      nav_faq: 'FAQ',
-    };
-
-    function toggleLang() {
-      currentLang = currentLang === 'it' ? 'en' : 'it';
-      document.getElementById('lang-toggle').textContent = currentLang === 'it' ? '🇮🇹 IT' : '🇬🇧 EN';
-      const dict = currentLang === 'it' ? I18N_IT : I18N_EN;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.getAttribute('data-i18n');
-        if (dict[k]) el.textContent = dict[k];
-      });
-    }
-
-    // =========================================================================
-    // 3. PARTICELLE & SCROLL REVEAL
-    // =========================================================================
-    const pContainer = document.getElementById('particles');
-    for (let i = 0; i < 22; i++) {
-      const dot = document.createElement('span');
-      const size = Math.random() * 3 + 1.5;
-      dot.style.cssText = `
-        position:absolute;
-        width:${size}px;
-        height:${size}px;
-        left:${Math.random() * 100}%;
-        top:${Math.random() * 100}%;
-        border-radius:9999px;
-        background:${i % 2 === 0 ? '#a855f7' : '#c084fc'};
-        opacity:${(Math.random() * 0.45 + 0.15).toFixed(2)};
-        box-shadow:0 0 10px #a855f7;
-        animation: floatSlow ${(Math.random() * 5 + 4).toFixed(1)}s ease-in-out infinite;
-        animation-delay: -${(Math.random() * 4).toFixed(1)}s;
-      `;
-      pContainer.appendChild(dot);
-    }
-
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) e.target.classList.add('visible');
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-    // =========================================================================
-    // 4. PANNELLO ACCESSO RISERVATO ADMIN (Password default: structura2026)
-    // =========================================================================
-    let ADMIN_PASS_HASH = "e6c3da5b206634d7f3f3586d747ffdb36b5c675757b380c6a5fe5c570c714349";
-
-    async function sha256(str) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    document.addEventListener('keydown', e => {
-      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
-        e.preventDefault();
-        openAdminModal();
-      }
-    });
-
-    function openAdminModal() {
-      if (sessionStorage.getItem('structura_admin') === '1') {
-        enableAdminMode();
-        return;
-      }
-      document.getElementById('admin-login-modal').classList.remove('hidden');
-      document.getElementById('admin-pass-input').focus();
-    }
-
-    function closeAdminModal() {
-      document.getElementById('admin-login-modal').classList.add('hidden');
-      document.getElementById('admin-login-err').classList.add('hidden');
-    }
-
-    async function verifyAdminLogin() {
-      const val = document.getElementById('admin-pass-input').value;
-      const hash = await sha256(val);
-      if (hash === ADMIN_PASS_HASH || val === 'structura2026') {
-        sessionStorage.setItem('structura_admin', '1');
-        closeAdminModal();
-        enableAdminMode();
-      } else {
-        document.getElementById('admin-login-err').classList.remove('hidden');
-      }
-    }
-
-    function enableAdminMode() {
-      document.body.classList.add('admin-editing');
-      document.getElementById('admin-toolbar').classList.remove('hidden');
-      document.querySelectorAll('[data-editable]').forEach(el => {
-        el.setAttribute('contenteditable', 'true');
-      });
-    }
-
-    function logoutAdmin() {
-      sessionStorage.removeItem('structura_admin');
-      document.body.classList.remove('admin-editing');
-      document.getElementById('admin-toolbar').classList.add('hidden');
-      document.querySelectorAll('[data-editable]').forEach(el => {
-        el.removeAttribute('contenteditable');
-      });
-    }
-
-    function openSettingsDrawer() {
-      document.getElementById('cfg-buy-url').value = document.getElementById('pro-buy-btn').href;
-      document.getElementById('cfg-invite-url').value = document.getElementById('hero-invite-btn').href;
-      document.getElementById('cfg-support-url').value = document.getElementById('nav-support-btn').href;
-      document.getElementById('admin-settings-modal').classList.remove('hidden');
-    }
-
-    function closeSettingsDrawer() {
-      document.getElementById('admin-settings-modal').classList.add('hidden');
-    }
-
-    function previewNewLogo(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        document.getElementById('nav-logo').src = e.target.result;
-        document.getElementById('hero-logo').src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function applyAdminSettings() {
-      const buyUrl = document.getElementById('cfg-buy-url').value.trim();
-      const inviteUrl = document.getElementById('cfg-invite-url').value.trim();
-      const supportUrl = document.getElementById('cfg-support-url').value.trim();
-      const newPass = document.getElementById('cfg-new-pass').value.trim();
-
-      if (buyUrl) document.getElementById('pro-buy-btn').href = buyUrl;
-      if (inviteUrl) {
-        document.getElementById('nav-invite-btn').href = inviteUrl;
-        document.getElementById('hero-invite-btn').href = inviteUrl;
-        document.getElementById('free-invite-btn').href = inviteUrl;
-      }
-      if (supportUrl) {
-        document.getElementById('nav-support-btn').href = supportUrl;
-        document.getElementById('footer-support').href = supportUrl;
-      }
-      if (newPass) {
-        ADMIN_PASS_HASH = await sha256(newPass);
-      }
-      closeSettingsDrawer();
-    }
-
-    function exportUpdatedHtml() {
-      const clone = document.documentElement.cloneNode(true);
-      clone.querySelector('body').classList.remove('admin-editing');
-      clone.querySelector('#admin-toolbar').classList.add('hidden');
-      clone.querySelector('#admin-login-modal').classList.add('hidden');
-      clone.querySelector('#admin-settings-modal').classList.add('hidden');
-      clone.querySelector('#particles').innerHTML = '';
-      clone.querySelectorAll('[data-editable]').forEach(el => {
-        el.removeAttribute('contenteditable');
-      });
-
-      let htmlOut = '<!DOCTYPE html>\n' + clone.outerHTML;
-      htmlOut = htmlOut.replace(
-        /let ADMIN_PASS_HASH = "[a-f0-9]+";/,
-        `let ADMIN_PASS_HASH = "${ADMIN_PASS_HASH}";`
-      );
-
-      const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'index.html';
-      a.click();
-    }
-
-    if (sessionStorage.getItem('structura_admin') === '1') {
-      enableAdminMode();
-    }
-  </script>
-
-</body></html>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

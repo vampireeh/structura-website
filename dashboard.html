@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="dash.title">Structura Dashboard — Web GUI</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner" style="max-width:100%;padding:0 24px;">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="Structura Logo" class="brand-img" />
+        <span>Structura <small style="color:#a78bfa;">Dashboard</small></span>
+      </a>
+      <div class="nav-actions">
+        <button id="lang-toggle-btn" class="lang-toggle" type="button" title="Switch language">🇮🇹 IT</button>
+        <div class="nav-actions" id="auth-area">
+          <button id="demo-btn" class="btn btn-secondary btn-sm" data-i18n="dash.demo">Modalità Demo</button>
+          <a id="login-btn" href="https://structura-bot-6kn4.onrender.com/api/auth/login" class="btn btn-primary btn-sm" data-i18n="dash.login">Accedi con Discord</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="login-gate" class="container" style="padding:90px 24px;text-align:center;max-width:620px;">
+    <div class="card" style="padding:40px;">
+      <img src="logo.png" alt="Structura" style="width:64px;height:64px;border-radius:16px;margin:0 auto 18px;display:block;border:1px solid var(--border);" />
+      <h2 style="margin-bottom:10px;" data-i18n="dash.gate_title">Accedi alla Dashboard di Structura</h2>
+      <p style="color:var(--text-muted);margin-bottom:26px;" data-i18n="dash.gate_sub">Gestisci AI Builder, Modifiche con auto-font, Security Audit, Auto-Mod e impostazioni del tuo server Discord direttamente dal browser.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a id="gate-login-btn" href="https://structura-bot-6kn4.onrender.com/api/auth/login" class="btn btn-primary" data-i18n="dash.login">🔐 Accedi con Discord</a>
+        <button id="gate-demo-btn" class="btn btn-secondary" data-i18n="dash.gate_demo">👀 Esplora Demo GUI</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dash-app" class="dash-shell" style="display:none;">
+    <aside class="sidebar">
+      <div class="sidebar-title" data-i18n="dash.your_servers">I tuoi Server</div>
+      <div id="guild-list"></div>
+      <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--border-soft);display:flex;flex-direction:column;gap:8px;">
+        <a href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-secondary btn-sm" style="width:100%;" data-i18n="dash.add_server">➕ Aggiungi a un Server</a>
+        <div style="display:flex;justify-content:center;gap:12px;font-size:0.78rem;color:var(--text-muted);padding-top:6px;">
+          <a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a>
+          <span>•</span>
+          <a href="terms.html" data-i18n="footer.terms">Termini</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div id="guild-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:22px;">
+        <div>
+          <h2 id="active-guild-name" style="font-size:1.65rem;font-weight:800;" data-i18n="dash.select_server">Seleziona un server</h2>
+          <div id="active-guild-meta" style="color:var(--text-muted);font-size:0.9rem;">—</div>
+        </div>
+        <div id="active-guild-badges" style="display:flex;gap:10px;align-items:center;"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="overview" data-i18n="dash.tab_overview">📊 Panoramica &amp; Audit</button>
+        <button class="tab-btn" data-tab="builder" data-i18n="dash.tab_builder">🏗️ AI Builder</button>
+        <button class="tab-btn" data-tab="editor" data-i18n="dash.tab_editor">✏️ AI Editor</button>
+        <button class="tab-btn" data-tab="automod" data-i18n="dash.tab_automod">🤖 Auto-Mod</button>
+        <button class="tab-btn" data-tab="settings" data-i18n="dash.tab_settings">⚙️ Impostazioni</button>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="dash.real_humans">Membri Reali</div>
+            <div class="stat-value" id="ov-humans">—</div>
+            <div class="stat-sub" id="ov-bots">Bot: —</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="dash.sec_score">Sicurezza Server</div>
+            <div class="stat-value" id="ov-sec-score">—</div>
+            <div class="stat-sub"><button id="btn-autofix" class="btn btn-primary btn-sm" style="margin-top:8px;" data-i18n="dash.autofix">🛠️ Auto-Fix 1-Clic</button></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="dash.perf_score">Completezza 100%</div>
+            <div class="stat-value" id="ov-perf-score">—</div>
+            <div class="stat-sub" id="ov-font">Font: standard</div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));">
+          <div class="card">
+            <h3 data-i18n="dash.audit_title">🛡️ Risultati Security Audit</h3>
+            <div id="ov-findings" style="margin-top:12px;font-size:0.9rem;color:var(--text-muted);" data-i18n="dash.loading">Caricamento...</div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="dash.struct_title">📂 Struttura Canali &amp; Ruoli</h3>
+            <div id="ov-structure" style="margin-top:12px;font-size:0.88rem;color:var(--text-muted);max-height:320px;overflow-y:auto;" data-i18n="dash.loading">Caricamento...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: AI BUILDER -->
+      <section class="tab-panel" id="tab-builder">
+        <div class="card" style="max-width:780px;">
+          <h3 style="margin-bottom:14px;" data-i18n="dash.builder_title">🏗️ Costruisci un intero server con Structura AI</h3>
+          <div class="form-group">
+            <label data-i18n="dash.builder_label">Descrivi il server che vuoi creare</label>
+            <textarea id="create-desc" rows="4" data-i18n-placeholder="dash.builder_ph" placeholder="Es: Server Gaming &amp; Community italiano..."></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div class="form-group">
+              <label data-i18n="dash.style">Stile Visivo</label>
+              <select id="create-style">
+                <option value="gaming">🎮 Gaming / Neon</option>
+                <option value="minimal">✨ Minimal &amp; Clean</option>
+                <option value="pro">💼 Professional</option>
+                <option value="aesthetic">🌸 Aesthetic / Soft</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="dash.font">Font Unicode</label>
+              <select id="create-font">
+                <option value="standard">Standard</option>
+                <option value="small_caps">ꜱᴍᴀʟʟ ᴄᴀᴘꜱ</option>
+                <option value="bold_sans">𝗯𝗼𝗹𝗱 𝘀𝗮𝗻𝘀</option>
+                <option value="italic_serif">𝑖𝑡𝑎𝑙𝑖𝑐 𝑠𝑒𝑟𝑖𝑓</option>
+                <option value="monospace">𝚖𝚘𝚗𝚘𝚜𝚙𝚊𝚌𝚎</option>
+                <option value="fullwidth">ｆｕｌｌｗｉｄｔｈ</option>
+              </select>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <div><strong data-i18n="dash.wipe_title">Cancella vecchi canali e ruoli</strong><div style="font-size:0.82rem;color:var(--text-muted);" data-i18n="dash.wipe_sub">Attiva solo se vuoi fare un reset completo prima di costruire</div></div>
+            <label class="switch"><input type="checkbox" id="create-wipe" /><span class="slider"></span></label>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:16px;">
+            <button id="btn-preview-create" class="btn btn-primary" data-i18n="dash.btn_preview_create">✨ Genera Anteprima AI</button>
+            <button id="btn-apply-create" class="btn btn-success" style="display:none;" data-i18n="dash.btn_apply_create">✅ Costruisci Server Ora</button>
+          </div>
+          <div id="create-preview-box" class="preview-box" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AI EDITOR -->
+      <section class="tab-panel" id="tab-editor">
+        <div class="card" style="max-width:780px;">
+          <h3 style="margin-bottom:14px;" data-i18n="dash.editor_title">✏️ Modifiche Mirate AI (Auto-Font del server)</h3>
+          <div class="form-group">
+            <label data-i18n="dash.editor_label">Cosa vuoi aggiungere, rinominare o modificare?</label>
+            <textarea id="edit-req" rows="3" data-i18n-placeholder="dash.editor_ph" placeholder="Es: Aggiungi una categoria VIP privata..."></textarea>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <button id="btn-preview-edit" class="btn btn-primary" data-i18n="dash.btn_preview_edit">🔍 Genera Piano Modifiche</button>
+            <button id="btn-apply-edit" class="btn btn-success" style="display:none;" data-i18n="dash.btn_apply_edit">✅ Applica Modifiche</button>
+          </div>
+          <div id="edit-preview-box" class="preview-box" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: AUTOMOD -->
+      <section class="tab-panel" id="tab-automod">
+        <div class="card" style="max-width:780px;">
+          <h3 style="margin-bottom:16px;" data-i18n="dash.am_title">🤖 Auto-Moderazione Avanzata</h3>
+          <div id="automod-toggles"></div>
+          <div class="form-group" style="margin-top:16px;">
+            <label data-i18n="dash.am_words">Parole Vietate (separate da virgola)</label>
+            <input type="text" id="am-bad-words" class="input" placeholder="word1, word2, word3" />
+          </div>
+          <button id="btn-save-automod" class="btn btn-primary" data-i18n="dash.am_save">💾 Salva Configurazione Auto-Mod</button>
+        </div>
+      </section>
+
+      <!-- TAB 5: SETTINGS -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="card" style="max-width:780px;">
+          <h3 style="margin-bottom:16px;" data-i18n="dash.set_title">⚙️ Benvenuto, Addio &amp; Livelli</h3>
+          <div class="toggle-row">
+            <div><strong data-i18n="dash.set_welcome">Schede Benvenuto Automatiche</strong><div style="font-size:0.82rem;color:var(--text-muted);" data-i18n="dash.set_welcome_sub">Usa {user}, {server}, {count} (membri reali)</div></div>
+            <label class="switch"><input type="checkbox" id="set-welcome-enabled" /><span class="slider"></span></label>
+          </div>
+          <div class="form-group">
+            <label data-i18n="dash.set_welcome_msg">Messaggio di Benvenuto</label>
+            <input type="text" id="set-welcome-text" class="input" placeholder="Welcome {user} to {server}! Real member #{count}." />
+          </div>
+          <div class="toggle-row">
+            <div><strong data-i18n="dash.set_goodbye">Messaggi di Addio</strong></div>
+            <label class="switch"><input type="checkbox" id="set-goodbye-enabled" /><span class="slider"></span></label>
+          </div>
+          <div class="form-group">
+            <label data-i18n="dash.set_goodbye_msg">Messaggio di Addio</label>
+            <input type="text" id="set-goodbye-text" class="input" placeholder="{user} left {server}. Now {count} real members." />
+          </div>
+          <div class="toggle-row">
+            <div><strong data-i18n="dash.set_levels">Sistema XP &amp; Livelli Attivo</strong></div>
+            <label class="switch"><input type="checkbox" id="set-levels-enabled" /><span class="slider"></span></label>
+          </div>
+          <button id="btn-save-settings" class="btn btn-primary" style="margin-top:12px;" data-i18n="dash.set_save">💾 Salva Impostazioni</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="i18n.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
