@@ -4,28 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title data-i18n="page.title">Structura v3.0 — AI Discord Server Builder, Music & Security Suite</title>
-  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="icon" type="image/png" href="/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <div class="bg-aurora"></div>
+  <div class="bg-grid"></div>
+
   <header class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">
-        <img src="logo.png" alt="Structura Logo" class="brand-img" />
-        <span>Structura <small style="color:#a78bfa;font-weight:700;">v3.0</small></span>
+    <div class="nav-pill">
+      <a href="/" class="brand">
+        <img src="/logo.png" alt="Structura" class="brand-img" />
+        <span>Structura</span>
+        <span class="ver-chip">v3.0</span>
       </a>
       <nav class="nav-links">
         <a href="#features" data-i18n="nav.features">Funzionalità</a>
         <a href="#music" data-i18n="nav.music">Music &amp; Moduli</a>
         <a href="#pricing" data-i18n="nav.pricing">Prezzi</a>
-        <a href="dashboard.html" data-i18n="nav.dashboard">Web Dashboard</a>
+        <a href="/dashboard" data-i18n="nav.dashboard">Web Dashboard</a>
       </nav>
       <div class="nav-actions">
-        <button id="lang-toggle-btn" class="lang-toggle" type="button" title="Switch language">🇮🇹 IT</button>
-        <a href="dashboard.html" class="btn btn-secondary btn-sm" data-i18n="nav.dashboard_gui">Dashboard GUI</a>
-        <a id="nav-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-primary btn-sm" data-i18n="nav.add_server">Aggiungi al Server</a>
+        <button id="lang-toggle-btn" class="lang-toggle" type="button">🇮🇹 IT</button>
+        <a href="/dashboard" class="btn btn-ghost btn-sm" data-i18n="nav.dashboard_gui">Dashboard</a>
+        <a id="nav-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-primary btn-sm" data-i18n="nav.add_server">Aggiungi</a>
       </div>
     </div>
   </header>
@@ -33,35 +37,59 @@
   <main>
     <section class="hero">
       <div class="container">
-        <div class="badge" id="live-status-badge">
-          <span class="dot" id="status-dot"></span>
-          <span id="status-text" data-i18n="hero.connecting">Connessione a Structura v3.0...</span>
-        </div>
-        <h1><span data-i18n="hero.title_1">Costruisci, proteggi e gestisci il tuo server Discord con </span><span class="gradient-text">Structura AI</span></h1>
-        <p data-i18n="hero.subtitle">Un unico bot universale: AI Server Builder, modifiche chirurgiche con mantenimento automatico del font, Security Audit & Auto-Fix, Music Bot (YouTube & SoundCloud), Ticket Multi-Categoria, Auto-Mod e Web Dashboard.</p>
-        <div class="hero-cta">
-          <a id="hero-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-primary" data-i18n="hero.cta_add">⚡ Aggiungi Structura Gratis</a>
-          <a href="dashboard.html" class="btn btn-secondary" data-i18n="hero.cta_dash">🎛️ Apri Web Dashboard</a>
-          <a href="https://discord.gg/pHRpEdKsxp" target="_blank" class="btn btn-secondary" data-i18n="hero.cta_freepro">🎁 Pro Gratis (10 Inviti)</a>
+        <div class="hero-grid">
+          <div>
+            <div class="status-pill">
+              <span class="pulse-dot" id="status-dot"></span>
+              <span id="status-text" data-i18n="hero.connecting">Connessione a Structura v3.0...</span>
+            </div>
+            <h1>
+              <span data-i18n="hero.title_1">Costruisci, proteggi e gestisci il tuo server Discord con </span>
+              <span class="grad-text">Structura AI</span>
+            </h1>
+            <p class="hero-desc" data-i18n="hero.subtitle">Un unico bot universale: AI Server Builder, modifiche chirurgiche con mantenimento automatico del font, Security Audit & Auto-Fix, Music Bot (YouTube & SoundCloud), Ticket Multi-Categoria, Auto-Mod e Web Dashboard.</p>
+            <div class="hero-cta">
+              <a id="hero-invite-btn" href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-primary" data-i18n="hero.cta_add">⚡ Aggiungi Structura Gratis</a>
+              <a href="/dashboard" class="btn btn-ghost" data-i18n="hero.cta_dash">🎛️ Apri Web Dashboard</a>
+              <a href="https://discord.gg/pHRpEdKsxp" target="_blank" class="btn btn-ghost" data-i18n="hero.cta_freepro">🎁 Pro Gratis (10 Inviti)</a>
+            </div>
+          </div>
+
+          <!-- Interactive Live Command Preview -->
+          <div class="discord-sim">
+            <div class="sim-topbar">
+              <div class="sim-dots">
+                <span style="background:#ef4444;"></span>
+                <span style="background:#f59e0b;"></span>
+                <span style="background:#22c55e;"></span>
+              </div>
+              <div class="sim-tabs">
+                <button class="sim-tab active" data-sim="create">/crea</button>
+                <button class="sim-tab" data-sim="music">/riproduci</button>
+                <button class="sim-tab" data-sim="audit">/analizza</button>
+              </div>
+            </div>
+            <div class="sim-body" id="sim-content"></div>
+          </div>
         </div>
 
-        <div class="stats-grid">
-          <div class="stat-card">
+        <div class="stats-strip reveal">
+          <div class="stat-box">
             <div class="stat-label" data-i18n="stat.guilds">Server Attivi</div>
             <div class="stat-value" id="stat-guilds">—</div>
             <div class="stat-sub" data-i18n="stat.guilds_sub">Live dal bot</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-box">
             <div class="stat-label" data-i18n="stat.humans">Membri Reali (Umani)</div>
             <div class="stat-value" id="stat-humans">—</div>
             <div class="stat-sub" id="stat-bots">Bot esclusi</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-box">
             <div class="stat-label" data-i18n="stat.builds">Server Costruiti / Edit</div>
             <div class="stat-value" id="stat-builds">—</div>
             <div class="stat-sub" data-i18n="stat.builds_sub">Con Structura AI</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-box">
             <div class="stat-label" data-i18n="stat.latency">Latenza &amp; Audio</div>
             <div class="stat-value" id="stat-latency">—</div>
             <div class="stat-sub" id="stat-music">Music Engine</div>
@@ -72,38 +100,38 @@
 
     <section class="section" id="features">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <h2 data-i18n="feat.title">Tutto quello che serve a una community moderna</h2>
           <p data-i18n="feat.sub">Niente più 8 bot diversi da configurare a mano. Structura unisce AI, sicurezza, musica e moderazione in un solo pannello.</p>
         </div>
-        <div class="grid-3">
-          <div class="card">
-            <div class="card-icon">🏗️</div>
+        <div class="bento">
+          <div class="bento-card wide reveal">
+            <div class="icon-box">🏗️</div>
             <h3 data-i18n="feat.1.t">AI Server Builder (/crea)</h3>
             <p data-i18n="feat.1.d">Descrivi il server che vuoi: Structura genera ruoli con permessi granulari, categorie, canali, embed di benvenuto, regolamento e font Unicode personalizzati.</p>
           </div>
-          <div class="card">
-            <div class="card-icon">✏️</div>
+          <div class="bento-card wide reveal">
+            <div class="icon-box">✏️</div>
             <h3 data-i18n="feat.2.t">AI Editor Auto-Font (/modifica)</h3>
             <p data-i18n="feat.2.d">Aggiungi aree VIP, fazioni o canali vocali su un server già esistente: Structura rileva e mantiene automaticamente il font e il separatore del tuo server.</p>
           </div>
-          <div class="card">
-            <div class="card-icon">🛡️</div>
+          <div class="bento-card reveal">
+            <div class="icon-box">🛡️</div>
             <h3 data-i18n="feat.3.t">Security Audit &amp; Auto-Fix</h3>
             <p data-i18n="feat.3.d">Scansiona permessi pericolosi su @everyone, canali staff esposti e conflitti tra ruoli sovrapposti (Allow &gt; Deny), con risoluzione in 1 clic.</p>
           </div>
-          <div class="card" id="music">
-            <div class="card-icon">🎵</div>
+          <div class="bento-card reveal" id="music">
+            <div class="icon-box">🎵</div>
             <h3 data-i18n="feat.4.t">Music Bot Integrato</h3>
             <p data-i18n="feat.4.d">Riproduci brani e playlist da YouTube e SoundCloud tramite ricerca o link diretto con controlli interattivi: pausa, skip, loop, shuffle e volume.</p>
           </div>
-          <div class="card">
-            <div class="card-icon">🎫</div>
+          <div class="bento-card reveal">
+            <div class="icon-box">🎫</div>
             <h3 data-i18n="feat.5.t">Ticket Multi-Categoria</h3>
             <p data-i18n="feat.5.d">Pannello con menu a tendina personalizzabile, sistema Claim per lo Staff, aggiunta utenti e salvataggio automatico dei transcript in formato .txt.</p>
           </div>
-          <div class="card">
-            <div class="card-icon">🤖</div>
+          <div class="bento-card wide reveal" style="grid-column: span 6;">
+            <div class="icon-box">🤖</div>
             <h3 data-i18n="feat.6.t">Auto-Mod, Livelli &amp; Temp Voice</h3>
             <p data-i18n="feat.6.d">Anti-Spam, Anti-Inviti, Anti-Scam, Anti-Raid, sistema XP/Livelli con ruoli premio, Giveaway automatici, Suggerimenti e stanze vocali Join-to-Create.</p>
           </div>
@@ -113,15 +141,15 @@
 
     <section class="section" id="pricing">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <h2 data-i18n="price.title">Prezzo semplice, zero abbonamenti</h2>
           <p data-i18n="price.sub">Inizia gratis o sblocca Structura Pro una volta sola per sempre su un server — oppure ottienilo gratis invitando 10 amici.</p>
         </div>
         <div class="pricing-grid">
-          <div class="pricing-card">
+          <div class="price-card reveal">
             <div>
-              <span class="badge">FREE STARTER</span>
-              <div class="price" style="margin-top:12px;">€0 <span data-i18n="price.free_period">/ per sempre</span></div>
+              <span class="ver-chip">FREE STARTER</span>
+              <div class="price-num" style="margin-top:12px;">€0 <span data-i18n="price.free_period">/ per sempre</span></div>
             </div>
             <ul class="check-list">
               <li data-i18n-html="price.f1">✅ 1 creazione completa con <code>/crea</code> (fino a 12 canali)</li>
@@ -130,12 +158,12 @@
               <li data-i18n-html="price.f4">✅ Music Bot, Auto-Mod, Moderazione, Livelli XP, Giveaway</li>
               <li data-i18n-html="price.f5">✅ Ticket Multi-Categoria &amp; Vocali Temporanee</li>
             </ul>
-            <a href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-secondary" data-i18n="price.f_btn">Inizia Gratis</a>
+            <a href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-ghost" data-i18n="price.f_btn">Inizia Gratis</a>
           </div>
-          <div class="pricing-card pro">
+          <div class="price-card pro reveal">
             <div>
-              <span class="badge">⭐ STRUCTURA PRO (LIFETIME)</span>
-              <div class="price" style="margin-top:12px;">€3,99 <span data-i18n="price.pro_period">una tantum</span></div>
+              <span class="ver-chip" style="background:rgba(250,204,21,0.16);color:#fde047;border-color:rgba(250,204,21,0.4);">⭐ STRUCTURA PRO (LIFETIME)</span>
+              <div class="price-num" style="margin-top:12px;">€3,99 <span data-i18n="price.pro_period">una tantum</span></div>
             </div>
             <ul class="check-list">
               <li data-i18n-html="price.p1">⚡ Generazioni <code>/crea</code> illimitate fino a 45+ canali</li>
@@ -155,19 +183,19 @@
   <footer>
     <div class="container footer-inner">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="logo.png" alt="Structura" style="width:24px;height:24px;border-radius:6px;object-fit:cover;" />
+        <img src="/logo.png" alt="Structura" style="width:24px;height:24px;border-radius:6px;object-fit:cover;" />
         <span><strong>Structura v3.0</strong> — Universal AI Discord Bot</span>
       </div>
       <div class="footer-links">
-        <a href="dashboard.html" data-i18n="nav.dashboard">Web Dashboard</a>
+        <a href="/dashboard" data-i18n="nav.dashboard">Web Dashboard</a>
         <a href="https://discord.gg/pHRpEdKsxp" target="_blank" data-i18n="footer.support">Server di Supporto</a>
-        <a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a>
-        <a href="terms.html" data-i18n="footer.terms">Termini di Servizio</a>
+        <a href="/privacy" data-i18n="footer.privacy">Privacy Policy</a>
+        <a href="/terms" data-i18n="footer.terms">Termini di Servizio</a>
       </div>
     </div>
   </footer>
 
-  <script src="i18n.js"></script>
-  <script src="app.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>

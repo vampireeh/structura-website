@@ -4,36 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title data-i18n="dash.title">Structura Dashboard — Web GUI</title>
-  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="icon" type="image/png" href="/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-inner" style="max-width:100%;padding:0 24px;">
-      <a href="index.html" class="brand">
-        <img src="logo.png" alt="Structura Logo" class="brand-img" />
-        <span>Structura <small style="color:#a78bfa;">Dashboard</small></span>
+  <div class="bg-aurora"></div>
+  <div class="bg-grid"></div>
+
+  <header class="navbar" style="max-width:100%;padding:0 18px;">
+    <div class="nav-pill">
+      <a href="/" class="brand">
+        <img src="/logo.png" alt="Structura" class="brand-img" />
+        <span>Structura</span>
+        <span class="ver-chip">Dashboard</span>
       </a>
       <div class="nav-actions">
-        <button id="lang-toggle-btn" class="lang-toggle" type="button" title="Switch language">🇮🇹 IT</button>
+        <button id="lang-toggle-btn" class="lang-toggle" type="button">🇮🇹 IT</button>
         <div class="nav-actions" id="auth-area">
-          <button id="demo-btn" class="btn btn-secondary btn-sm" data-i18n="dash.demo">Modalità Demo</button>
+          <button id="demo-btn" class="btn btn-ghost btn-sm" data-i18n="dash.demo">Modalità Demo</button>
           <a id="login-btn" href="https://structura-bot-6kn4.onrender.com/api/auth/login" class="btn btn-primary btn-sm" data-i18n="dash.login">Accedi con Discord</a>
         </div>
       </div>
     </div>
   </header>
 
-  <div id="login-gate" class="container" style="padding:90px 24px;text-align:center;max-width:620px;">
-    <div class="card" style="padding:40px;">
-      <img src="logo.png" alt="Structura" style="width:64px;height:64px;border-radius:16px;margin:0 auto 18px;display:block;border:1px solid var(--border);" />
-      <h2 style="margin-bottom:10px;" data-i18n="dash.gate_title">Accedi alla Dashboard di Structura</h2>
-      <p style="color:var(--text-muted);margin-bottom:26px;" data-i18n="dash.gate_sub">Gestisci AI Builder, Modifiche con auto-font, Security Audit, Auto-Mod e impostazioni del tuo server Discord direttamente dal browser.</p>
+  <div id="login-gate" class="container" style="padding:90px 24px;text-align:center;max-width:580px;">
+    <div class="card" style="padding:44px 36px;">
+      <img src="/logo.png" alt="Structura" style="width:68px;height:68px;border-radius:18px;margin:0 auto 20px;display:block;border:1px solid var(--border-hi);box-shadow:0 0 30px rgba(139,92,246,0.35);" />
+      <h2 style="font-size:1.7rem;font-weight:900;margin-bottom:10px;letter-spacing:-0.03em;" data-i18n="dash.gate_title">Accedi alla Dashboard di Structura</h2>
+      <p style="color:var(--muted);margin-bottom:28px;" data-i18n="dash.gate_sub">Gestisci AI Builder, Modifiche con auto-font, Security Audit, Auto-Mod e impostazioni del tuo server Discord direttamente dal browser.</p>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
         <a id="gate-login-btn" href="https://structura-bot-6kn4.onrender.com/api/auth/login" class="btn btn-primary" data-i18n="dash.login">🔐 Accedi con Discord</a>
-        <button id="gate-demo-btn" class="btn btn-secondary" data-i18n="dash.gate_demo">👀 Esplora Demo GUI</button>
+        <button id="gate-demo-btn" class="btn btn-ghost" data-i18n="dash.gate_demo">👀 Esplora Demo GUI</button>
       </div>
     </div>
   </div>
@@ -42,12 +46,12 @@
     <aside class="sidebar">
       <div class="sidebar-title" data-i18n="dash.your_servers">I tuoi Server</div>
       <div id="guild-list"></div>
-      <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--border-soft);display:flex;flex-direction:column;gap:8px;">
-        <a href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-secondary btn-sm" style="width:100%;" data-i18n="dash.add_server">➕ Aggiungi a un Server</a>
-        <div style="display:flex;justify-content:center;gap:12px;font-size:0.78rem;color:var(--text-muted);padding-top:6px;">
-          <a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a>
+      <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+        <a href="https://discord.com/oauth2/authorize?client_id=1581720113575362712&permissions=2279833064701175&scope=bot%20applications.commands" target="_blank" class="btn btn-ghost btn-sm" style="width:100%;" data-i18n="dash.add_server">➕ Aggiungi a un Server</a>
+        <div style="display:flex;justify-content:center;gap:12px;font-size:0.78rem;color:var(--muted);padding-top:6px;">
+          <a href="/privacy" data-i18n="footer.privacy">Privacy Policy</a>
           <span>•</span>
-          <a href="terms.html" data-i18n="footer.terms">Termini</a>
+          <a href="/terms" data-i18n="footer.terms">Termini</a>
         </div>
       </div>
     </aside>
@@ -55,8 +59,8 @@
     <main class="dash-main">
       <div id="guild-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:22px;">
         <div>
-          <h2 id="active-guild-name" style="font-size:1.65rem;font-weight:800;" data-i18n="dash.select_server">Seleziona un server</h2>
-          <div id="active-guild-meta" style="color:var(--text-muted);font-size:0.9rem;">—</div>
+          <h2 id="active-guild-name" style="font-size:1.8rem;font-weight:900;letter-spacing:-0.03em;" data-i18n="dash.select_server">Seleziona un server</h2>
+          <div id="active-guild-meta" class="mono" style="color:var(--muted);font-size:0.82rem;margin-top:2px;">—</div>
         </div>
         <div id="active-guild-badges" style="display:flex;gap:10px;align-items:center;"></div>
       </div>
@@ -71,32 +75,32 @@
 
       <!-- TAB 1: OVERVIEW -->
       <section class="tab-panel active" id="tab-overview">
-        <div class="stats-grid" style="margin-bottom:24px;">
-          <div class="stat-card">
+        <div class="stats-strip" style="margin-top:0;margin-bottom:24px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+          <div class="stat-box">
             <div class="stat-label" data-i18n="dash.real_humans">Membri Reali</div>
             <div class="stat-value" id="ov-humans">—</div>
             <div class="stat-sub" id="ov-bots">Bot: —</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-box">
             <div class="stat-label" data-i18n="dash.sec_score">Sicurezza Server</div>
             <div class="stat-value" id="ov-sec-score">—</div>
             <div class="stat-sub"><button id="btn-autofix" class="btn btn-primary btn-sm" style="margin-top:8px;" data-i18n="dash.autofix">🛠️ Auto-Fix 1-Clic</button></div>
           </div>
-          <div class="stat-card">
+          <div class="stat-box">
             <div class="stat-label" data-i18n="dash.perf_score">Completezza 100%</div>
             <div class="stat-value" id="ov-perf-score">—</div>
             <div class="stat-sub" id="ov-font">Font: standard</div>
           </div>
         </div>
 
-        <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;">
           <div class="card">
             <h3 data-i18n="dash.audit_title">🛡️ Risultati Security Audit</h3>
-            <div id="ov-findings" style="margin-top:12px;font-size:0.9rem;color:var(--text-muted);" data-i18n="dash.loading">Caricamento...</div>
+            <div id="ov-findings" style="margin-top:12px;font-size:0.9rem;color:var(--muted);" data-i18n="dash.loading">Caricamento...</div>
           </div>
           <div class="card">
             <h3 data-i18n="dash.struct_title">📂 Struttura Canali &amp; Ruoli</h3>
-            <div id="ov-structure" style="margin-top:12px;font-size:0.88rem;color:var(--text-muted);max-height:320px;overflow-y:auto;" data-i18n="dash.loading">Caricamento...</div>
+            <div id="ov-structure" style="margin-top:12px;font-size:0.88rem;color:var(--muted);max-height:320px;overflow-y:auto;" data-i18n="dash.loading">Caricamento...</div>
           </div>
         </div>
       </section>
@@ -132,12 +136,12 @@
             </div>
           </div>
           <div class="toggle-row">
-            <div><strong data-i18n="dash.wipe_title">Cancella vecchi canali e ruoli</strong><div style="font-size:0.82rem;color:var(--text-muted);" data-i18n="dash.wipe_sub">Attiva solo se vuoi fare un reset completo prima di costruire</div></div>
+            <div><strong data-i18n="dash.wipe_title">Cancella vecchi canali e ruoli</strong><div style="font-size:0.82rem;color:var(--muted);" data-i18n="dash.wipe_sub">Attiva solo se vuoi fare un reset completo prima di costruire</div></div>
             <label class="switch"><input type="checkbox" id="create-wipe" /><span class="slider"></span></label>
           </div>
           <div style="display:flex;gap:12px;margin-top:16px;">
             <button id="btn-preview-create" class="btn btn-primary" data-i18n="dash.btn_preview_create">✨ Genera Anteprima AI</button>
-            <button id="btn-apply-create" class="btn btn-success" style="display:none;" data-i18n="dash.btn_apply_create">✅ Costruisci Server Ora</button>
+            <button id="btn-apply-create" class="btn btn-emerald" style="display:none;" data-i18n="dash.btn_apply_create">✅ Costruisci Server Ora</button>
           </div>
           <div id="create-preview-box" class="preview-box" style="display:none;"></div>
         </div>
@@ -153,7 +157,7 @@
           </div>
           <div style="display:flex;gap:12px;">
             <button id="btn-preview-edit" class="btn btn-primary" data-i18n="dash.btn_preview_edit">🔍 Genera Piano Modifiche</button>
-            <button id="btn-apply-edit" class="btn btn-success" style="display:none;" data-i18n="dash.btn_apply_edit">✅ Applica Modifiche</button>
+            <button id="btn-apply-edit" class="btn btn-emerald" style="display:none;" data-i18n="dash.btn_apply_edit">✅ Applica Modifiche</button>
           </div>
           <div id="edit-preview-box" class="preview-box" style="display:none;"></div>
         </div>
@@ -177,7 +181,7 @@
         <div class="card" style="max-width:780px;">
           <h3 style="margin-bottom:16px;" data-i18n="dash.set_title">⚙️ Benvenuto, Addio &amp; Livelli</h3>
           <div class="toggle-row">
-            <div><strong data-i18n="dash.set_welcome">Schede Benvenuto Automatiche</strong><div style="font-size:0.82rem;color:var(--text-muted);" data-i18n="dash.set_welcome_sub">Usa {user}, {server}, {count} (membri reali)</div></div>
+            <div><strong data-i18n="dash.set_welcome">Schede Benvenuto Automatiche</strong><div style="font-size:0.82rem;color:var(--muted);" data-i18n="dash.set_welcome_sub">Usa {user}, {server}, {count} (membri reali)</div></div>
             <label class="switch"><input type="checkbox" id="set-welcome-enabled" /><span class="slider"></span></label>
           </div>
           <div class="form-group">
@@ -203,7 +207,7 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="i18n.js"></script>
-  <script src="dashboard.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/dashboard.js"></script>
 </body>
 </html>
