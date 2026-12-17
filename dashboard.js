@@ -14,6 +14,7 @@ const AUTOMOD_KEYS = [
 
 function showToast(msg) {
   const el = document.getElementById("toast");
+  if (!el) return;
   el.textContent = msg;
   el.classList.add("show");
   setTimeout(() => el.classList.remove("show"), 3200);
@@ -29,9 +30,10 @@ async function apiFetch(path, options = {}) {
 }
 
 function parseHashSession() {
-  if (location.hash.startsWith("#session=")) {
-    const tok = decodeURIComponent(location.hash.slice(9));
-    if (tok) {
+  if (location.hash && location.hash.includes("session=")) {
+    const match = location.hash.match(/session=([^&]+)/);
+    if (match && match[1]) {
+      const tok = decodeURIComponent(match[1]);
       localStorage.setItem("structura_session", tok);
       history.replaceState(null, "", location.pathname);
     }
@@ -41,21 +43,26 @@ function parseHashSession() {
 
 function renderAuthHeader(user) {
   const area = document.getElementById("auth-area");
+  if (!area) return;
   area.innerHTML = `
     <span class="badge">${demoMode ? `👀 ${tr("dash.demo")}` : `👤 ${user.username}`}</span>
     <button id="logout-btn" class="btn btn-danger btn-sm">${tr("dash.logout")}</button>
   `;
-  document.getElementById("logout-btn").onclick = () => {
-    localStorage.removeItem("structura_session");
-    sessionToken = null;
-    demoMode = false;
-    location.reload();
-  };
+  const logoutBtn = document.getElementById("logout-btn");
+  if (logoutBtn) {
+    logoutBtn.onclick = () => {
+      localStorage.removeItem("structura_session");
+      sessionToken = null;
+      demoMode = false;
+      location.reload();
+    };
+  }
 }
 
 function renderAutoModFields(cfg) {
   lastAutomodCfg = cfg || {};
   const wrap = document.getElementById("automod-toggles");
+  if (!wrap) return;
   wrap.innerHTML = AUTOMOD_KEYS.map((key) => `
     <div class="toggle-row">
       <div><strong>${tr(`am.${key}.t`)}</strong><div style="font-size:0.82rem;color:var(--text-muted);">${tr(`am.${key}.d`)}</div></div>
@@ -65,7 +72,8 @@ function renderAutoModFields(cfg) {
       </label>
     </div>
   `).join("");
-  document.getElementById("am-bad-words").value = lastAutomodCfg.bad_words || "";
+  const badWordsEl = document.getElementById("am-bad-words");
+  if (badWordsEl) badWordsEl.value = lastAutomodCfg.bad_words || "";
 }
 
 function renderOverview(data) {
@@ -183,8 +191,10 @@ async function initDashboard() {
     };
   });
 
-  document.getElementById("demo-btn").onclick = startDemoMode;
-  document.getElementById("gate-demo-btn").onclick = startDemoMode;
+  const demoBtn = document.getElementById("demo-btn");
+  const gateDemoBtn = document.getElementById("gate-demo-btn");
+  if (demoBtn) demoBtn.onclick = startDemoMode;
+  if (gateDemoBtn) gateDemoBtn.onclick = startDemoMode;
 
   document.getElementById("btn-autofix").onclick = async () => {
     if (demoMode) return showToast("🛠️ Demo Auto-Fix: 100/100!");
@@ -200,8 +210,7 @@ async function initDashboard() {
     if (!description) return showToast("⚠️ Enter a server description.");
     if (demoMode) {
       document.getElementById("create-preview-box").style.display = "block";
-      document.getElementById("create-preview-box").textContent = "📐 Demo Blueprint Ready!
-• 6 roles • 5 categories • 18 channels • Tickets + Music Bot enabled.";
+      document.getElementById("create-preview-box").textContent = "📐 Demo Blueprint Ready!\n• 6 roles • 5 categories • 18 channels • Tickets + Music Bot enabled.";
       return;
     }
     try {
@@ -219,14 +228,8 @@ async function initDashboard() {
       const bp = data.blueprint;
       const box = document.getElementById("create-preview-box");
       box.style.display = "block";
-      box.textContent = `📐 ${bp.server_theme} (Font: ${bp.font_style})
-Roles: ${bp.roles.map((r) => r.name).join(", ")}
-
-` +
-        bp.categories.map((c) => `📁 ${c.name}
-  ` + c.channels.map((ch) => `${ch.type === "voice" ? "🔊" : "#"}${ch.name}`).join(", ")).join("
-
-");
+      box.textContent = `📐 ${bp.server_theme} (Font: ${bp.font_style})\nRoles: ${bp.roles.map((r) => r.name).join(", ")}\n\n` +
+        bp.categories.map((c) => `📁 ${c.name}\n  ` + c.channels.map((ch) => `${ch.type === "voice" ? "🔊" : "#"}${ch.name}`).join(", ")).join("\n\n");
       document.getElementById("btn-apply-create").style.display = "inline-flex";
     } catch (err) { showToast(`❌ ${err.message}`); }
   };
@@ -251,8 +254,7 @@ Roles: ${bp.roles.map((r) => r.name).join(", ")}
     if (!request) return showToast("⚠️ Enter your edit request.");
     if (demoMode) {
       document.getElementById("edit-preview-box").style.display = "block";
-      document.getElementById("edit-preview-box").textContent = "🛠️ Demo Plan (Font kept: small_caps)
-• New VIP Lounge category + 2 voice channels.";
+      document.getElementById("edit-preview-box").textContent = "🛠️ Demo Plan (Font kept: small_caps)\n• New VIP Lounge category + 2 voice channels.";
       return;
     }
     try {
@@ -264,8 +266,7 @@ Roles: ${bp.roles.map((r) => r.name).join(", ")}
       pendingEditPreviewId = data.preview_id;
       const box = document.getElementById("edit-preview-box");
       box.style.display = "block";
-      box.textContent = `🛠️ ${data.plan.summary}
-Font: ${data.effective_font}`;
+      box.textContent = `🛠️ ${data.plan.summary}\nFont: ${data.effective_font}`;
       document.getElementById("btn-apply-edit").style.display = "inline-flex";
     } catch (err) { showToast(`❌ ${err.message}`); }
   };
@@ -327,6 +328,7 @@ Font: ${data.effective_font}`;
   } catch (err) {
     localStorage.removeItem("structura_session");
     sessionToken = null;
+    showToast(`❌ Sessione scaduta: ${err.message}`);
   }
 }
 
