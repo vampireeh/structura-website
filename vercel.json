@@ -5,8 +5,8 @@
       "destination": "https://structura-bot-6kn4.onrender.com/api/auth/:path*"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/dashboard",
+      "destination": "/dashboard.html"
     }
   ]
 }
