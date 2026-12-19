@@ -1,4 +1,8 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false
+  "rewrites": [
+    {
+      "source": "/api/auth/:path*",
+      "destination": "https://structura-bot-6kn4.onrender.com/api/auth/:path*"
+    }
+  ]
 }
